@@ -659,7 +659,9 @@ window.copyEmails = () => {
 // CAMBIO CONCEPTUAL: Crear calendarios para TODOS los años (2026-2035)
 // No solo para el año seleccionado, porque el equipo continúa de año a año
 // hrsInfo / hrsAntes = { mode, hrs, hrsByYear }: horas nuevas y, si hay cambio, horas previas (para recalcular días)
-async function actualizarCalendario(id, nombre, team, mode, start, end, hrsInfo, year = null, hrsAntes = null) {
+// Solo escribe los documentos que cambian y nunca sobrescribe el equipo de cada mes.
+// rangoCambio = false (edición sin cambiar fechas) no añade ni quita días fuera de rango.
+async function actualizarCalendario(id, nombre, team, mode, start, end, hrsInfo, year = null, hrsAntes = null, rangoCambio = true) {
   // Parsear como hora local para evitar problemas de timezone
   const startDate = new Date(start + 'T00:00:00');
   const endDate   = end ? new Date(end + 'T23:59:59') : null;
@@ -704,22 +706,28 @@ async function actualizarCalendario(id, nombre, team, mode, start, end, hrsInfo,
         .then(snap => snap.exists() ? snap.data() : null);
 
       if(existing) {
-        // Preservar ediciones manuales — solo añadir días nuevos o quitar días fuera de rango
+        // Preservar ediciones manuales: solo se tocan los días afectados por el cambio
         const mergedDays = { ...existing.days };
-        // Quitar días que quedan fuera del nuevo rango
-        Object.keys(mergedDays).forEach(dStr => {
-          const dd = new Date(selectedYear, mi, parseInt(dStr), 0, 0, 0, 0);
-          if(dd < startDate || (endDate && dd > endDate)) delete mergedDays[dStr];
-        });
+        if(rangoCambio) {
+          // Quitar días que quedan fuera del nuevo rango
+          Object.keys(mergedDays).forEach(dStr => {
+            const dd = new Date(selectedYear, mi, parseInt(dStr), 0, 0, 0, 0);
+            if(dd < startDate || (endDate && dd > endDate)) delete mergedDays[dStr];
+          });
+          // Añadir días nuevos que no existían
+          Object.entries(days).forEach(([dStr, val]) => {
+            if(mergedDays[dStr] === undefined) mergedDays[dStr] = val;
+          });
+        }
         // Si cambió la jornada del mes, recalcular los días que valían la jornada anterior
         if(hdAntes !== null && hdAntes !== hd) {
           Object.assign(mergedDays, rebaseDays(mergedDays, hdAntes, hd));
         }
-        // Añadir días nuevos que no existían
-        Object.entries(days).forEach(([dStr, val]) => {
-          if(mergedDays[dStr] === undefined) mergedDays[dStr] = val;
-        });
-        promises.push(setDoc(doc(db, 'calendar', docId), { ...existing, name: nombre, team, year: selectedYear, month: mk, monthIndex: mi, days: mergedDays }));
+        // Escribir solo si algo cambia (sin tocar team, year ni month)
+        const cambios = {};
+        if(JSON.stringify(mergedDays) !== JSON.stringify(existing.days || {})) cambios.days = mergedDays;
+        if(existing.name !== nombre) cambios.name = nombre;
+        if(Object.keys(cambios).length) promises.push(setDoc(doc(db, 'calendar', docId), cambios, { merge: true }));
       } else {
         promises.push(setDoc(doc(db, 'calendar', docId), { name: nombre, team, year: selectedYear, month: mk, monthIndex: mi, days }));
       }
@@ -866,14 +874,15 @@ window.guardarEdicion = async () => {
       id, nombre, data.team, data.mode, data.start, data.end || null,
       { mode: data.mode, hrs: p.hrs, hrsByYear: hrsByYear },
       null,
-      { mode: p.mode, hrs: p.hrs, hrsByYear: p.hrsByYear }
+      { mode: p.mode, hrs: p.hrs, hrsByYear: p.hrsByYear },
+      p.start !== data.start || (p.end || null) !== (data.end || null)
     );
 
     closeModal();
     await loadRoster();
     const msg = document.createElement('div');
     msg.style.cssText = 'position:fixed;bottom:1.5rem;right:1.5rem;background:#166534;color:#fff;padding:.75rem 1.25rem;border-radius:10px;font-size:13px;z-index:9999';
-    msg.textContent = `✅ Cambios guardados. Calendario actualizado (${mesesActualizados} meses).`;
+    msg.textContent = `✅ Cambios guardados. Meses de calendario modificados: ${mesesActualizados}.`;
     document.body.appendChild(msg);
     setTimeout(() => msg.remove(), 4000);
   } catch(e) { alert('Error al guardar: ' + e.message); }
