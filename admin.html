@@ -105,6 +105,7 @@ tr:hover td{background:#F9FAFB}
     <button class="tab admin-only" onclick="showTab('configuracion',this)">⚙️ Configuración</button>
     <button class="tab admin-only" onclick="showTab('validacion',this)">✓ Validación</button>
     <button class="tab admin-only" onclick="showTab('años',this)">📅 Gestión de Años</button>
+    <button class="tab admin-only" onclick="showTab('festivos',this)">🎉 Festivos</button>
   </div>
 
   <!-- ALTA -->
@@ -279,6 +280,26 @@ tr:hover td{background:#F9FAFB}
   </div>
 
   <!-- GESTIÓN DE AÑOS -->
+  <div id="tab-festivos" class="panel">
+    <div class="form-card">
+      <div class="section">Festivos por ciudad</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6">
+        Carga los festivos publicados de una ciudad. Se aplican como día <strong>F</strong> en los calendarios de las personas de esa ciudad que estén activas ese año. Las ausencias (H, L, S…) no se sobrescriben. Si quitas un festivo de la lista, su día vuelve a la jornada normal.
+      </p>
+      <div class="grid2">
+        <div class="field"><label>Ciudad *</label><select id="fest-ciudad" onchange="cargarFestivos()"></select></div>
+        <div class="field"><label>Año *</label><select id="fest-anio" onchange="cargarFestivos()"></select></div>
+      </div>
+      <div class="field" style="margin-top:1rem">
+        <label>Festivos (uno por línea: AAAA-MM-DD Nombre, o DD/MM/AAAA Nombre)</label>
+        <textarea id="fest-texto" rows="12" style="font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);font-family:inherit" placeholder="2027-01-01 Año Nuevo&#10;2027-01-06 Epifanía del Señor"></textarea>
+      </div>
+      <div id="fest-msg" class="note" style="display:none;white-space:pre-line"></div>
+      <div style="margin-top:1rem">
+        <button class="btn-primary" onclick="guardarFestivos()">Guardar y aplicar a calendarios</button>
+      </div>
+    </div>
+  </div>
   <div id="tab-años" class="panel">
     <!-- Crear nuevo año -->
     <div class="form-card" style="margin-bottom:1.5rem">
@@ -463,6 +484,7 @@ async function loadRoster() {
   snap.forEach(d => people.push({id: d.id, ...d.data()}));
   people.sort((a,b) => a.name.localeCompare(b.name));
   window._rosterPeople = people; // para descarga y emails
+  poblarSelectoresFestivos();
 
   // Poblar selector de accesos
   const accSel = document.getElementById('acc-email');
@@ -1122,6 +1144,183 @@ window.showTab = (id, btn) => {
   document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-'+id).classList.add('active');
   btn.classList.add('active');
+};
+
+// ── Festivos por ciudad ───────────────────────────────────────────────
+const CODIGOS_FESTIVO_NO_SOBRESCRIBIR = ['H','L','S','T','M','COM','LD','HPY','0'];
+
+function slugCiudad(ciudad) {
+  return ciudad.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function festivoDocId(ciudad, year) {
+  return `${year}-${slugCiudad(ciudad)}`;
+}
+
+// Acepta "AAAA-MM-DD Nombre" o "DD/MM/AAAA Nombre"; devuelve { dates: {fecha: nombre}, errores: [líneas] }
+function parsearFestivos(texto, year) {
+  const dates = {};
+  const errores = [];
+  texto.split('\n').map(l => l.trim()).filter(Boolean).forEach(linea => {
+    let m = linea.match(/^(\d{4})-(\d{2})-(\d{2})\s*(.*)$/);
+    let y, mo, d, nombre;
+    if(m) {
+      [, y, mo, d, nombre] = m;
+    } else {
+      m = linea.match(/^(\d{2})\/(\d{2})\/(\d{4})\s*(.*)$/);
+      if(!m) { errores.push(linea); return; }
+      [, d, mo, y, nombre] = m;
+    }
+    y = Number(y); mo = Number(mo); d = Number(d);
+    const fecha = new Date(y, mo - 1, d);
+    if(fecha.getFullYear() !== y || fecha.getMonth() !== mo - 1 || fecha.getDate() !== d || y !== year) {
+      errores.push(linea);
+      return;
+    }
+    const key = `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    dates[key] = nombre.replace(/^[;,\-–\s]+/, '').trim() || 'Festivo';
+  });
+  return { dates, errores };
+}
+
+function mostrarFestMsg(texto, tipo = 'ok') {
+  const el = document.getElementById('fest-msg');
+  el.textContent = texto;
+  el.style.display = texto ? 'block' : 'none';
+  el.style.background = tipo === 'error' ? '#FFF5F5' : tipo === 'proceso' ? '#FEF3C7' : '#F0FDF4';
+  el.style.borderColor = tipo === 'error' ? '#FECACA' : tipo === 'proceso' ? '#FCD34D' : '#BBF7D0';
+  el.style.color = tipo === 'error' ? '#991B1B' : tipo === 'proceso' ? '#92400E' : '#166534';
+}
+
+function poblarSelectoresFestivos() {
+  const ciudadSel = document.getElementById('fest-ciudad');
+  if(!ciudadSel || ciudadSel.options.length) return;
+  const ciudades = [...new Set((window._rosterPeople || []).map(p => p.city).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+  ciudadSel.innerHTML = ciudades.map(c => `<option>${c}</option>`).join('');
+  const anioSel = document.getElementById('fest-anio');
+  anioSel.innerHTML = getAvailableYears().map(y => `<option value="${y}">${y}</option>`).join('');
+  anioSel.value = getCurrentValidYear();
+  cargarFestivos();
+}
+
+window.cargarFestivos = async () => {
+  const ciudad = document.getElementById('fest-ciudad').value;
+  const year = parseInt(document.getElementById('fest-anio').value);
+  if(!ciudad || !year) return;
+  const snap = await getDoc(doc(db, 'holidays', festivoDocId(ciudad, year)));
+  const dates = snap.exists() ? snap.data().dates || {} : {};
+  document.getElementById('fest-texto').value = Object.entries(dates)
+    .sort(([a],[b]) => a.localeCompare(b))
+    .map(([f, n]) => `${f} ${n}`).join('\n');
+  mostrarFestMsg('');
+};
+
+// Pone F en los festivos nuevos y devuelve a jornada normal los F de festivos retirados
+async function aplicarFestivos(ciudad, year, nuevas, previas) {
+  const inicioAnio = new Date(year, 0, 1);
+  const finAnio = new Date(year, 11, 31, 23, 59, 59);
+  const personas = (window._rosterPeople || []).filter(p => {
+    const start = new Date(p.start + 'T00:00:00');
+    const end = p.end ? new Date(p.end + 'T23:59:59') : null;
+    return p.city === ciudad && start <= finAnio && (!end || end >= inicioAnio);
+  });
+
+  // Festivos agrupados por índice de mes: { mes: { nuevas: [día], previas: [día] } }
+  const porMes = {};
+  const indexar = (lista, clave) => lista.forEach(f => {
+    const [y, m, d] = f.split('-').map(Number);
+    if(y !== year) return;
+    porMes[m - 1] = porMes[m - 1] || { nuevas: [], previas: [] };
+    porMes[m - 1][clave].push(d);
+  });
+  indexar(nuevas, 'nuevas');
+  indexar(previas, 'previas');
+
+  const enRango = (p, mi, d) => {
+    const dd = new Date(year, mi, d);
+    const start = new Date(p.start + 'T00:00:00');
+    const end = p.end ? new Date(p.end + 'T23:59:59') : null;
+    return dd >= start && (!end || dd <= end);
+  };
+  const esFinDeSemana = (mi, d) => [0, 6].includes(new Date(year, mi, d).getDay());
+
+  const ops = [];
+  const resumen = { escritos: 0, conservadas: 0, retirados: 0, personas: new Set() };
+
+  for(const p of personas) {
+    for(const miStr of Object.keys(porMes)) {
+      const mi = Number(miStr);
+      const { nuevas: dN, previas: dP } = porMes[mi];
+      const ref = doc(db, 'calendar', getCalendarDocId(year, MONTH_NAMES_EN[mi], p.id));
+      const snap = await getDoc(ref);
+      if(!snap.exists()) continue;
+
+      const days = { ...(snap.data().days || {}) };
+      const hdMes = getPersonHrs(p, year)[mi] || getHoursPerDay(p.mode);
+      let changed = false;
+
+      dN.forEach(d => {
+        if(esFinDeSemana(mi, d) || !enRango(p, mi, d)) return;
+        const cur = days[String(d)];
+        if(cur === 'F') return;
+        if(typeof cur === 'string') { resumen.conservadas++; return; }
+        days[String(d)] = 'F';
+        changed = true;
+      });
+
+      dP.filter(d => !dN.includes(d)).forEach(d => {
+        if(days[String(d)] !== 'F') return;
+        if(enRango(p, mi, d)) days[String(d)] = hdMes;
+        else delete days[String(d)];
+        resumen.retirados++;
+        changed = true;
+      });
+
+      if(changed) {
+        ops.push({ ref, data: { days } });
+        resumen.personas.add(p.id);
+      }
+    }
+  }
+
+  for(let i = 0; i < ops.length; i += 400) {
+    const batch = writeBatch(db);
+    ops.slice(i, i + 400).forEach(op => batch.set(op.ref, op.data, { merge: true }));
+    await batch.commit();
+  }
+  resumen.escritos = ops.length;
+  resumen.personas = resumen.personas.size;
+  return resumen;
+}
+
+window.guardarFestivos = async () => {
+  const ciudad = document.getElementById('fest-ciudad').value;
+  const year = parseInt(document.getElementById('fest-anio').value);
+  const texto = document.getElementById('fest-texto').value;
+  if(!ciudad || !year) return;
+
+  const { dates, errores } = parsearFestivos(texto, year);
+  if(errores.length) {
+    mostrarFestMsg(`❌ Líneas no válidas o de otro año (no se ha guardado nada):\n${errores.join('\n')}`, 'error');
+    return;
+  }
+
+  const ref = doc(db, 'holidays', festivoDocId(ciudad, year));
+  try {
+    mostrarFestMsg('⏳ Aplicando festivos a los calendarios...', 'proceso');
+    const previas = (await getDoc(ref)).data()?.applied || [];
+    const nuevas = Object.keys(dates);
+    const r = await aplicarFestivos(ciudad, year, nuevas, previas);
+    await setDoc(ref, { city: ciudad, year, dates, applied: nuevas, updatedAt: new Date().toISOString() });
+    mostrarFestMsg(
+      `✅ ${nuevas.length} festivos guardados para ${ciudad} ${year}.\n` +
+      `Calendarios modificados: ${r.escritos} (${r.personas} personas).\n` +
+      `Festivos retirados (vuelven a jornada normal): ${r.retirados}.\n` +
+      `Días con ausencia que se han conservado: ${r.conservadas}.`
+    );
+  } catch(e) {
+    mostrarFestMsg(`❌ Error al aplicar festivos: ${e.message}`, 'error');
+  }
 };
 
 // ── Gestión de años visibles ──────────────────────────────────────────
