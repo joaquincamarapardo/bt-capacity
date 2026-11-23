@@ -345,7 +345,7 @@ function calcPersonTotal(pid, mi, days) {
   const fw    = (new Date(currentYear, mi, 1).getDay() + 6) % 7;
   const p     = roster.find(x => x.id === pid);
   if(!p) return 0;
-  const hd     = p.hrs ? p.hrs[mi] : 8;
+  const hd     = getPersonHrs(p, currentYear)[mi];
   const pStart = new Date(p.start + 'T00:00:00');
   const pEnd   = p.end ? new Date(p.end + 'T23:59:59') : null;
   let total = 0;
@@ -400,7 +400,7 @@ function renderCalendar(mi) {
       // Normalizar a medianoche local para evitar problemas de timezone
       const pStart = new Date(p.start + 'T00:00:00');
       const pEnd   = p.end ? new Date(p.end + 'T23:59:59') : null;
-      const hd     = p.hrs ? p.hrs[mi] : 8;
+      const hd     = getPersonHrs(p, currentYear)[mi];
       const bg     = idx % 2 === 0 ? '#fff' : '#fafafa';
 
       let total = 0;
@@ -470,7 +470,7 @@ function renderCalendar(mi) {
         const pData  = calData[`${mk}-${p.id}`] || { days: {} };
         const pStart = new Date(p.start + 'T00:00:00');
         const pEnd   = p.end ? new Date(p.end + 'T23:59:59') : null;
-        const hd     = p.hrs ? p.hrs[mi] : 8;
+        const hd     = getPersonHrs(p, currentYear)[mi];
         const dd     = new Date(currentYear, mi, d);
         if(dd < pStart || (pEnd && dd > pEnd)) return;
         sum += calcDayHours(pData.days?.[String(d)], hd);
@@ -721,7 +721,7 @@ ${DAY_NAMES_EN[wd]}`);
       active.forEach(p => {
         const docId = getCalendarDocId(YEAR, mk, p.id);
         const pData = allCalData[docId] || calData[docId] || { days: {} };
-        const hd    = p.hrs ? p.hrs[mi] : 8;
+        const hd    = getPersonHrs(p, currentYear)[mi];
         const pStart= new Date(p.start + 'T00:00:00');
         const pEnd  = p.end ? new Date(p.end + 'T23:59:59') : null;
         const team  = (allCalData[docId] || calData[docId] || {}).team || p.team || 'BT';

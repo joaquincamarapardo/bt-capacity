@@ -162,6 +162,43 @@ function getHoursPerDay(mode) {
 }
 
 /**
+ * Horas diarias de una persona por mes (array de 12) para un año concreto.
+ * Usa hrsByYear[año] si existe; si no, el array general hrs; si tampoco, la jornada por modalidad.
+ * @param {object} person - Persona del roster (mode, hrs, hrsByYear)
+ * @param {number} year - Año
+ * @returns {number[]}
+ */
+function getPersonHrs(person, year) {
+  const porAnio = person.hrsByYear && person.hrsByYear[year];
+  if (porAnio) return porAnio;
+  if (person.hrs) return person.hrs;
+  return Array(12).fill(getHoursPerDay(person.mode));
+}
+
+/**
+ * Recalcula los días de un mes cuando cambia la jornada.
+ * Pasa a la jornada nueva los días que valían la antigua y las horas extra que ya no
+ * superan la nueva. Códigos (H, L, F...), ceros y valores distintos se conservan.
+ * @param {object} days - Mapa día -> valor
+ * @param {number} oldHd - Jornada antigua del mes
+ * @param {number} newHd - Jornada nueva del mes
+ * @returns {object}
+ */
+function rebaseDays(days, oldHd, newHd) {
+  const result = {};
+  Object.entries(days || {}).forEach(([day, value]) => {
+    if (value && typeof value === 'object' && value.type === 'EXT') {
+      result[day] = value.hours > newHd ? value : newHd;
+    } else if (typeof value === 'number' && value === oldHd) {
+      result[day] = newHd;
+    } else {
+      result[day] = value;
+    }
+  });
+  return result;
+}
+
+/**
  * Valida que un año esté en el rango permitido
  * @param {number} year - Año a validar
  * @returns {boolean}
@@ -287,7 +324,7 @@ if (typeof module !== 'undefined' && module.exports) {
     DAYS_IN_MONTH, ABSENCE_CODES, ABSENCE_NAMES, HOURS_BY_MODE,
     isLeapYear, getYearData, calculateWorkDaysInMonth,
     getCalendarDocId, getMonthNameEN, getMonthNameES, getMonthNameESShort,
-    getHoursPerDay, isYearValid, getCurrentValidYear,
+    getHoursPerDay, getPersonHrs, rebaseDays, isYearValid, getCurrentValidYear,
     calculateWorkDaysBetween, getAvailableYears,
     calculateAnnualHours, getTeamAnnualStats
   };

@@ -298,7 +298,7 @@ function processData(roster, calMap) {
       const team  = data.team || 'BT';
       const rp    = roster.find(r => r.name === name);
       const mode  = rp ? rp.mode : '?';
-      const hd    = rp ? (rp.hrs?.[mi] || 8) : 8;
+      const hd    = rp ? (getPersonHrs(rp, currentYear)[mi] || 8) : 8;
 
       if(!people[name]) people[name] = { mode, team: team, hrs: rp?.hrs||[], months:{}, codes:{}, teams:{} };
       // Registrar equipo por mes (puede cambiar cada mes)

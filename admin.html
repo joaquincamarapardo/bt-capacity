@@ -373,6 +373,7 @@ tr:hover td{background:#F9FAFB}
       <div class="field"><label>Fecha de baja (vaciar para reactivar)</label><input type="date" id="e-fin"></div>
     </div>
     <div class="section">Horas por mes</div>
+    <div class="field"><label>Año de las horas</label><select id="e-hrs-year" onchange="cargarHorasEdicion()"></select></div>
     <div class="hrs-grid">
       <div class="hrs-cell"><label>Ene</label><input class="e-hrs" type="number" min="1" max="12"></div>
       <div class="hrs-cell"><label>Feb</label><input class="e-hrs" type="number" min="1" max="12"></div>
@@ -541,7 +542,7 @@ window.confirmarAlta = async () => {
 
     // 2. Crear documentos de calendario para cada mes activo (usando año seleccionado)
     const team      = data.team || 'BT';
-    const mesesCreados = await actualizarCalendario(id, nombre, team, data.mode, inicio, data.end||null, hrs, selectedYear);
+    const mesesCreados = await actualizarCalendario(id, nombre, team, data.mode, inicio, data.end||null, { mode: data.mode, hrs, hrsByYear: null }, selectedYear);
 
     // 3. Crear usuario en colección users con rol 'user' (si no existe ya)
     const userId = email.replace(/[@.]/g, '_');
@@ -657,7 +658,8 @@ window.copyEmails = () => {
 // ── Función auxiliar: generar/actualizar calendario (dinámico, multi-año) ─────────────────────
 // CAMBIO CONCEPTUAL: Crear calendarios para TODOS los años (2026-2035)
 // No solo para el año seleccionado, porque el equipo continúa de año a año
-async function actualizarCalendario(id, nombre, team, mode, start, end, hrs, year = null) {
+// hrsInfo / hrsAntes = { mode, hrs, hrsByYear }: horas nuevas y, si hay cambio, horas previas (para recalcular días)
+async function actualizarCalendario(id, nombre, team, mode, start, end, hrsInfo, year = null, hrsAntes = null) {
   // Parsear como hora local para evitar problemas de timezone
   const startDate = new Date(start + 'T00:00:00');
   const endDate   = end ? new Date(end + 'T23:59:59') : null;
@@ -680,7 +682,8 @@ async function actualizarCalendario(id, nombre, team, mode, start, end, hrs, yea
       if(startDate > monthEnd) continue;
       if(endDate && endDate < monthStart) continue;
 
-      const hd = hrs[mi] || (mode==='Offshore' ? 9 : 8);
+      const hd = getPersonHrs({ mode, ...hrsInfo }, selectedYear)[mi] || getHoursPerDay(mode);
+      const hdAntes = hrsAntes ? getPersonHrs(hrsAntes, selectedYear)[mi] || getHoursPerDay(hrsAntes.mode) : null;
       const fw = (new Date(selectedYear, mi, 1).getDay() + 6) % 7;
       const days = {};
 
@@ -708,6 +711,10 @@ async function actualizarCalendario(id, nombre, team, mode, start, end, hrs, yea
           const dd = new Date(selectedYear, mi, parseInt(dStr), 0, 0, 0, 0);
           if(dd < startDate || (endDate && dd > endDate)) delete mergedDays[dStr];
         });
+        // Si cambió la jornada del mes, recalcular los días que valían la jornada anterior
+        if(hdAntes !== null && hdAntes !== hd) {
+          Object.assign(mergedDays, rebaseDays(mergedDays, hdAntes, hd));
+        }
         // Añadir días nuevos que no existían
         Object.entries(days).forEach(([dStr, val]) => {
           if(mergedDays[dStr] === undefined) mergedDays[dStr] = val;
@@ -807,9 +814,20 @@ window.openEdit = (id) => {
   document.getElementById('e-flex').checked   = !!p.flex;
   document.getElementById('e-equipo').value   = p.team    || 'BT';
   document.getElementById('e-modalidad').value= p.mode    || 'Onsite';
-  const hrs = p.hrs || [8,8,8,8,8,8,8,8,8,8,8,8];
-  document.querySelectorAll('.e-hrs').forEach((inp,i) => inp.value = hrs[i]||8);
+  window._editPerson = p;
+  const selYear = document.getElementById('e-hrs-year');
+  selYear.innerHTML = getAvailableYears().map(y => `<option value="${y}">${y}</option>`).join('');
+  selYear.value = getCurrentValidYear();
+  cargarHorasEdicion();
   document.getElementById('modal-overlay').classList.add('open');
+};
+
+// Rellena la rejilla de horas con las del año elegido en el modal
+window.cargarHorasEdicion = () => {
+  const p = window._editPerson;
+  const year = parseInt(document.getElementById('e-hrs-year').value);
+  const hrs = getPersonHrs(p, year);
+  document.querySelectorAll('.e-hrs').forEach((inp,i) => inp.value = hrs[i]||8);
 };
 
 window.closeModal = () => {
@@ -822,7 +840,10 @@ window.guardarEdicion = async () => {
   const nombre = document.getElementById('e-nombre').value.trim();
   const email  = document.getElementById('e-email').value.trim();
   if(!nombre || !email) { alert('Nombre y email son obligatorios.'); return; }
+  const p = window._editPerson;
+  const year = parseInt(document.getElementById('e-hrs-year').value);
   const hrs = Array.from(document.querySelectorAll('.e-hrs')).map(i => parseInt(i.value)||8);
+  const hrsByYear = { ...(p.hrsByYear || {}), [year]: hrs };
   const fin = document.getElementById('e-fin').value;
   const data = {
     name:     nombre,
@@ -834,15 +855,18 @@ window.guardarEdicion = async () => {
     start:    document.getElementById('e-inicio').value,
     end:      fin || null,
     flex:     document.getElementById('e-flex').checked,
-    hrs:      hrs
+    hrsByYear: hrsByYear
   };
   try {
-    // 1. Actualizar roster
+    // 1. Actualizar roster (hrs general se mantiene; las horas del año editado van en hrsByYear)
     await setDoc(doc(db, 'roster', id), data, { merge: true });
 
-    // 2. Actualizar calendario (fechas inclusivas, preserva ediciones manuales)
+    // 2. Actualizar calendario (fechas inclusivas, preserva ediciones manuales y recalcula días con la jornada nueva)
     const mesesActualizados = await actualizarCalendario(
-      id, nombre, data.team, data.mode, data.start, data.end || null, hrs
+      id, nombre, data.team, data.mode, data.start, data.end || null,
+      { mode: data.mode, hrs: p.hrs, hrsByYear: hrsByYear },
+      null,
+      { mode: p.mode, hrs: p.hrs, hrsByYear: p.hrsByYear }
     );
 
     closeModal();
@@ -1258,7 +1282,7 @@ window.copiarDatosAño = async () => {
     const rosterMap = {};
     rosterSnap.forEach(doc => {
       const data = doc.data();
-      rosterMap[data.name] = { start: data.start, end: data.end };
+      rosterMap[data.name] = { start: data.start, end: data.end, mode: data.mode, hrs: data.hrs, hrsByYear: data.hrsByYear };
     });
 
     // Obtener todos los documentos del año origen
@@ -1305,8 +1329,15 @@ window.copiarDatosAño = async () => {
       const newDocId = `${toYear}-${data.month}-${personId}`;
       console.log(`  ✓ ${newDocId}:`, { name, team: data.team });
 
-      // Copiar datos con el nuevo año
-      batch.set(doc(db, 'calendar', newDocId), { ...data, year: toYear });
+      // Copiar datos con el nuevo año, recalculando los días que valían la jornada del año origen
+      let days = data.days;
+      if(rosterEntry) {
+        const monthIdx = typeof data.monthIndex === 'number' ? data.monthIndex : MONTH_NAMES_EN.indexOf(data.month);
+        const hdOrigen  = getPersonHrs(rosterEntry, fromYear)[monthIdx] || getHoursPerDay(rosterEntry.mode);
+        const hdDestino = getPersonHrs(rosterEntry, toYear)[monthIdx] || getHoursPerDay(rosterEntry.mode);
+        if(hdOrigen !== hdDestino) days = rebaseDays(data.days, hdOrigen, hdDestino);
+      }
+      batch.set(doc(db, 'calendar', newDocId), { ...data, year: toYear, days });
       count++;
     });
 
@@ -1366,7 +1397,7 @@ window.copiarDatosAño = async () => {
         if(copiedDocs.has(docKey)) continue; // Ya existe, no crear
 
         // Crear calendario faltante
-        const hd = person.hrs ? person.hrs[mi] : (person.mode === 'Offshore' ? 9 : 8);
+        const hd = getPersonHrs(person, toYear)[mi] || getHoursPerDay(person.mode);
         const fw = (new Date(toYear, mi, 1).getDay() + 6) % 7;
         const days = {};
 
