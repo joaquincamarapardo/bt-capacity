@@ -16,13 +16,26 @@
     "ignore": [
       "firebase.json",
       "**/.*",
+      "**/.*/**",
       "**/node_modules/**",
       "functions/**",
       "backup/**",
       ".claude/**",
       "playwright-report/**",
       "test-results/**",
-      "tests/**"
+      "tests/**",
+      "evolutivos/**",
+      "bt-capacity/**",
+      "herramientas-locales/**",
+      "_backup_local_pre_sync/**",
+      "**/*.md",
+      "**/*.zip",
+      "**/*.csv",
+      "**/*.xlsx",
+      "**/*.yml",
+      "package.json",
+      "package-lock.json",
+      "playwright.config.js"
     ],
     "rewrites": [
       {
