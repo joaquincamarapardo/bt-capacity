@@ -17,7 +17,6 @@ Requiere cuenta Google autorizada por el administrador.
 | `firebase-config.js` | Configuración Firebase (no modificar) |
 | `planner.html` | Calendario mensual editable en tiempo real |
 | `admin.html` | Gestión de altas y bajas · Team Roster |
-| `import-excel.html` | Importar Excel a Firebase (solo primera vez) |
 | `dashboard.html` | Reportes y dashboards de capacidad |
 
 ---
@@ -27,7 +26,7 @@ Requiere cuenta Google autorizada por el administrador.
 ### 1. Importar datos del Excel
 La primera vez hay que importar el Excel actual a Firebase:
 1. Acceder a la app con Google
-2. Ir a `import-excel.html`
+2. Servir el repo en local y abrir `herramientas-locales/import-excel.html` (no se publica)
 3. Arrastrar el archivo `Capacity_BT_2026.xlsx`
 4. Esperar a que complete la importación (~1 minuto)
 
@@ -76,7 +75,6 @@ A partir de ahí todos los datos se gestionan desde la app web.
 
 ## 👤 Administrador
 
-**Joaquin Camara** · BT Team Lead · DXC Technology  
-`joaquin.camara@dxc.com`
+**Joaquin Camara** · BT Team Lead
 
 Para dar acceso a nuevos usuarios: Firebase Console → Authentication → Users → Add user.

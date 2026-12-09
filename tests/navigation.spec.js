@@ -25,18 +25,6 @@ test.describe('Navigation & Page Rendering Tests', () => {
     await expect(html).toBeVisible();
   });
 
-  test('import-excel page renders without errors', async ({ page }) => {
-    await page.goto('/import-excel.html', { waitUntil: 'networkidle' });
-    const body = await page.locator('body');
-    await expect(body).toBeVisible();
-  });
-
-  test('setup-users page renders without errors', async ({ page }) => {
-    await page.goto('/setup-users.html', { waitUntil: 'networkidle' });
-    const body = await page.locator('body');
-    await expect(body).toBeVisible();
-  });
-
   test('all main pages have valid HTML structure', async ({ page }) => {
     const pages = ['/login-email.html', '/dashboard.html', '/admin.html'];
 
