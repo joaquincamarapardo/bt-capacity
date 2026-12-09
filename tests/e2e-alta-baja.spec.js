@@ -1,6 +1,9 @@
 const { test, expect } = require('@playwright/test');
 
 test.describe('E2E: Flujo de Alta y Baja de empleado', () => {
+  // Necesita un admin con sesión iniciada y escribe en Firestore de PRODUCCIÓN.
+  // No se ejecuta en CI; para lanzarlo a mano: RUN_E2E_PROD=1 npx playwright test tests/e2e-alta-baja.spec.js
+  test.skip(!process.env.RUN_E2E_PROD, 'E2E contra producción: requiere sesión de admin (RUN_E2E_PROD=1)');
   // Datos de prueba
   const TEST_USER = {
     name: 'Test Empleado Baja',
