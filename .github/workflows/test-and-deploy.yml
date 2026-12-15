@@ -44,13 +44,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Deploy to GitHub Pages
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git push origin main
+      - name: Deploy to Firebase Hosting (live)
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BT_CAPACITY }}
+          channelId: live
+          projectId: bt-capacity
 
       - name: Deployment complete
         run: |
-          echo "✅ Tests passed and deployment completed!"
-          echo "🌐 App available at: https://joaquincamarapardo.github.io/bt-capacity/"
+          echo "Tests passed and deployed to Firebase Hosting"
+          echo "App available at: https://bt-capacity.web.app/"
