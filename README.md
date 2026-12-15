@@ -3,7 +3,9 @@
 Aplicación web completa para la gestión y visualización de la capacidad del equipo BT de DXC Technology.
 
 ## 🌐 Acceso
-**https://joaquincamarapardo.github.io/bt-capacity/**
+**https://bt-capacity.web.app/**
+
+(La antigua dirección de GitHub Pages redirige automáticamente a esta.)
 
 Requiere cuenta Google autorizada por el administrador.
 
@@ -18,6 +20,7 @@ Requiere cuenta Google autorizada por el administrador.
 | `planner.html` | Calendario mensual editable en tiempo real |
 | `admin.html` | Gestión de altas y bajas · Team Roster |
 | `dashboard.html` | Reportes y dashboards de capacidad |
+| `i18n.js` | Traducciones ES/EN de la interfaz y selector de idioma |
 
 ---
 
@@ -59,7 +62,7 @@ A partir de ahí todos los datos se gestionan desde la app web.
 - **Frontend:** HTML + CSS + JavaScript (sin frameworks)
 - **Base de datos:** Google Firebase Firestore
 - **Autenticación:** Google Firebase Auth
-- **Hosting:** GitHub Pages
+- **Hosting:** Firebase Hosting (`bt-capacity.web.app`)
 - **Gráficos:** Chart.js
 
 ---
@@ -70,6 +73,22 @@ A partir de ahí todos los datos se gestionan desde la app web.
 - **Project ID:** bt-capacity
 - **Auth domain:** bt-capacity.firebaseapp.com
 - **Región:** europe-west
+
+---
+
+## 🌍 Idiomas
+
+La interfaz está en español (por defecto) e inglés. El selector ES/EN está en la barra superior de cada página y la elección se guarda en el navegador. Los textos están en `i18n.js` (claves `es` y `en`); los datos, códigos y nombres de equipo no se traducen. Las exportaciones (Excel/CSV) salen en el idioma seleccionado. Los correos de bienvenida se envían siempre en español.
+
+---
+
+## 🚀 Despliegue
+
+Cada push a `main` ejecuta el workflow `Test & Deploy` (`.github/workflows/test-and-deploy.yml`):
+1. Corre los tests de Playwright.
+2. Si pasan, publica en Firebase Hosting (canal `live`) con la cuenta de servicio guardada en el secreto `FIREBASE_SERVICE_ACCOUNT_BT_CAPACITY`.
+
+No hace falta desplegar a mano. No se publican los archivos excluidos en `firebase.json` (`ignore`).
 
 ---
 

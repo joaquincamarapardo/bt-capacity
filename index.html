@@ -131,9 +131,7 @@ onAuthStateChanged(auth, async user => {
   if(user) {
     // Verificar si el usuario está autorizado
     const id = user.email.replace(/[@.]/g, '_');
-    console.log('🔍 Debug login:', { email: user.email, generatedId: id });
     const userDoc = await getDoc(doc(dbLocal, 'users', id));
-    console.log('📄 User doc exists:', userDoc.exists(), userDoc.data());
     if(!userDoc.exists()) {
       await signOut(auth);
       document.getElementById('login-screen').style.display = 'flex';
@@ -142,7 +140,6 @@ onAuthStateChanged(auth, async user => {
       return;
     }
     const userData = userDoc.data();
-    console.log('👤 User data:', userData);
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app-screen').style.display   = 'flex';
     document.getElementById('user-name').textContent  = user.displayName || user.email;
@@ -151,7 +148,6 @@ onAuthStateChanged(auth, async user => {
     // Guardar rol en sessionStorage para otros módulos
     // Buscar 'role' o ' role' (con espacio) por compatibilidad
     const roleValue = userData.role || userData[' role'] || 'user';
-    console.log('✅ Setting userRole to:', roleValue);
     sessionStorage.setItem('userRole', roleValue);
     sessionStorage.setItem('userEmail', user.email);
     // Dashboard visible para todos — users ven solo su ficha personal

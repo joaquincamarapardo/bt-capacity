@@ -986,7 +986,6 @@ window.crearCuentaUsuario = async () => {
     if (!data.error) {
       // USUARIO NUEVO: la contraseña indicada queda fijada. Enviamos credenciales por Brevo.
       try {
-        console.log('🚀 Intentando enviar email a:', person.email);
         await enviarEmailBienvenida(person.email, person.username || person.id, pass, person.name);
         console.log('✅ Email enviado exitosamente');
         successEl.textContent = tx('adm.msg.accSent', { email: person.email });
@@ -1052,7 +1051,6 @@ window.verificarBrevoKey = async () => {
 
 // Enviar email de bienvenida con Brevo
 async function enviarEmailBienvenida(email, username, password, name) {
-  console.log('📧 enviarEmailBienvenida llamada con:', { email, username, name });
   const brevoApiKey = localStorage.getItem('brevoApiKey');
   console.log('🔑 API Key disponible:', !!brevoApiKey);
   if(!brevoApiKey) {
@@ -1540,7 +1538,6 @@ window.copiarDatosAño = async () => {
 
       // Crear nuevo docId con el año destino
       const newDocId = `${toYear}-${data.month}-${personId}`;
-      console.log(`  ✓ ${newDocId}:`, { name, team: data.team });
 
       // Copiar datos con el nuevo año, recalculando los días que valían la jornada del año origen
       let days = data.days;
