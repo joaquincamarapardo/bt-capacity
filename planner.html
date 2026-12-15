@@ -5,8 +5,9 @@
 if (location.hostname.endsWith('github.io')) location.replace('https://bt-capacity.web.app' + location.pathname.replace('/bt-capacity', '') + location.search + location.hash);</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>BT Capacity — Planner</title>
+<title data-i18n="planner.title">BT Capacity — Planner</title>
 <script src="js/config.js"></script>
+<script src="i18n.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--navy:#0D1B4B;--orange:#F26522;--gray:#F4F4F6;--border:#E0E0E0;--text:#1a1a1a;--muted:#6B7280;--pale:#E8F0FB}
@@ -25,6 +26,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .month-btn.active{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:500}
 
 .content{padding:1rem 1.5rem;max-width:100%;overflow-x:auto}
+
+.lang-switch{display:flex;gap:3px;border:1px solid #90CAF9;border-radius:8px;padding:3px}
+.lang-switch button{border:none;background:transparent;padding:4px 9px;font-size:12px;border-radius:6px;cursor:pointer;color:#90CAF9;font-weight:500}
+.lang-switch button.active{background:#90CAF9;color:var(--navy)}
 
 /* Leyenda */
 .legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1rem}
@@ -79,20 +84,24 @@ tr.total-row td.name-cell{background:#001233;text-align:left}
 
 <div class="topbar">
   <div class="topbar-left">
-    <a href="index.html" class="back-btn">← Inicio</a>
+    <a href="index.html" class="back-btn" data-i18n="planner.back">← Inicio</a>
     <div>
       <div class="topbar-title">Capacity Planner</div>
-      <div class="topbar-sub" id="topbar-sub">Cargando...</div>
+      <div class="topbar-sub" id="topbar-sub" data-i18n="planner.loading">Cargando...</div>
     </div>
   </div>
   <div style="display:flex;gap:12px;align-items:center">
+    <div class="lang-switch" role="group" aria-label="Idioma">
+      <button data-lang-btn="es" onclick="setLang('es')">ES</button>
+      <button data-lang-btn="en" onclick="setLang('en')">EN</button>
+    </div>
     <label style="color:#90CAF9;font-size:12px;display:flex;gap:6px;align-items:center">
-      Año:
+      <span data-i18n="planner.year">Año:</span>
       <select id="year-selector" style="background:#1a2f6e;color:#fff;border:1px solid #90CAF9;padding:5px 8px;border-radius:6px;font-size:12px;cursor:pointer">
       </select>
     </label>
-    <button id="btn-export" onclick="exportExcel()" style="display:none;background:#1D9E75;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-size:12px;cursor:pointer">⬇️ Exportar Excel</button>
-    <div class="save-indicator" id="save-indicator">✓ Guardado</div>
+    <button id="btn-export" data-i18n="planner.export" onclick="exportExcel()" style="display:none;background:#1D9E75;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-size:12px;cursor:pointer">⬇️ Exportar Excel</button>
+    <div class="save-indicator" id="save-indicator" data-i18n="planner.saved">✓ Guardado</div>
   </div>
 </div>
 
@@ -100,16 +109,16 @@ tr.total-row td.name-cell{background:#001233;text-align:left}
 
 <div class="content">
   <div class="legend">
-    <div class="legend-item" onclick="insertCode('H')"><div class="legend-dot" style="background:#FFD700"></div>H — Holiday</div>
-    <div class="legend-item" onclick="insertCode('L')"><div class="legend-dot" style="background:#90CAF9"></div>L — License</div>
-    <div class="legend-item" onclick="insertCode('S')"><div class="legend-dot" style="background:#FFCDD2"></div>S — Sickness</div>
-    <div class="legend-item" onclick="insertCode('T')"><div class="legend-dot" style="background:#B2EBF2"></div>T — Training</div>
-    <div class="legend-item" onclick="insertCode('M')"><div class="legend-dot" style="background:#FCE4EC"></div>M — Maternity leave</div>
-    <div class="legend-item" onclick="insertCode('COM')"><div class="legend-dot" style="background:#A5D6A7"></div>COM — Compensated</div>
-    <div class="legend-item" onclick="insertCode('LD')"><div class="legend-dot" style="background:#E8F5E9"></div>LD — Libre disp.</div>
-    <div class="legend-item" onclick="insertCode('HPY')"><div class="legend-dot" style="background:#B3E5FC"></div>HPY — Holiday prev. year</div>
-    <div class="legend-item" style="border-color:#FFCC80;background:#FFF8F0"><div class="legend-dot" style="background:#FFCC80"></div>EXT — Extra hours (write hours > standard)</div>
-    <div class="legend-item" onclick="insertCode('F')"><div class="legend-dot" style="background:#FFAB91"></div>F — Festivity</div>
+    <div class="legend-item" onclick="insertCode('H')"><div class="legend-dot" style="background:#FFD700"></div><span data-i18n="legend.H">H — Holiday</span></div>
+    <div class="legend-item" onclick="insertCode('L')"><div class="legend-dot" style="background:#90CAF9"></div><span data-i18n="legend.L">L — License</span></div>
+    <div class="legend-item" onclick="insertCode('S')"><div class="legend-dot" style="background:#FFCDD2"></div><span data-i18n="legend.S">S — Sickness</span></div>
+    <div class="legend-item" onclick="insertCode('T')"><div class="legend-dot" style="background:#B2EBF2"></div><span data-i18n="legend.T">T — Training</span></div>
+    <div class="legend-item" onclick="insertCode('M')"><div class="legend-dot" style="background:#FCE4EC"></div><span data-i18n="legend.M">M — Maternity leave</span></div>
+    <div class="legend-item" onclick="insertCode('COM')"><div class="legend-dot" style="background:#A5D6A7"></div><span data-i18n="legend.COM">COM — Compensated</span></div>
+    <div class="legend-item" onclick="insertCode('LD')"><div class="legend-dot" style="background:#E8F5E9"></div><span data-i18n="legend.LD">LD — Libre disp.</span></div>
+    <div class="legend-item" onclick="insertCode('HPY')"><div class="legend-dot" style="background:#B3E5FC"></div><span data-i18n="legend.HPY">HPY — Holiday prev. year</span></div>
+    <div class="legend-item" style="border-color:#FFCC80;background:#FFF8F0"><div class="legend-dot" style="background:#FFCC80"></div><span data-i18n="legend.EXT">EXT — Extra hours (write hours > standard)</span></div>
+    <div class="legend-item" onclick="insertCode('F')"><div class="legend-dot" style="background:#FFAB91"></div><span data-i18n="legend.F">F — Festivity</span></div>
   </div>
   <div id="cal-container"></div>
 </div>
@@ -139,7 +148,6 @@ let MNL  = yearData.monthNamesES;
 let DAYS = yearData.daysInMonth;
 const CODES = ['H','L','S','T','M','COM','LD','HPY','EXT','F'];
 const CODE_COLORS = {H:'code-H',L:'code-L',S:'code-S',T:'code-T',M:'code-M',COM:'code-COM',LD:'code-LD',HPY:'code-HPY'};
-const DAY_NAMES = ['Lu','Ma','Mi','Ju','Vi','Sa','Do'];
 
 let curMonth = new Date().getMonth();
 let roster   = [];
@@ -201,7 +209,8 @@ async function loadValidationState() {
     // Mostrar mensaje de validación
     const banner = document.createElement('div');
     banner.style.cssText = 'background:#FEF3C7;border-bottom:1px solid #FCD34D;padding:12px;text-align:center;font-size:13px;color:#92400E;font-weight:500';
-    banner.textContent = '⏳ Sistema en validación. Admin está verificando datos. No es posible hacer cambios en este momento.';
+    banner.id = 'validation-banner';
+    banner.textContent = t('planner.validation');
     document.body.insertBefore(banner, document.body.firstChild);
   }
 }
@@ -275,7 +284,7 @@ async function loadRoster() {
 
 function buildMonthNav() {
   const nav = document.getElementById('month-nav');
-  nav.innerHTML = MNL.map((m,i) =>
+  nav.innerHTML = monthsFull().map((m,i) =>
     `<button class="month-btn${i===curMonth?' active':''}" onclick="switchMonth(${i})">${m}</button>`
   ).join('');
 }
@@ -288,8 +297,8 @@ window.switchMonth = async (mi) => {
 
 async function loadMonth(mi) {
   const mk = MN[mi];
-  document.getElementById('topbar-sub').textContent = `${MNL[mi]} ${currentYear}`;
-  document.getElementById('cal-container').innerHTML = '<div style="padding:2rem;text-align:center;color:var(--muted)">Cargando...</div>';
+  document.getElementById('topbar-sub').textContent = `${monthName(mi)} ${currentYear}`;
+  document.getElementById('cal-container').innerHTML = `<div style="padding:2rem;text-align:center;color:var(--muted)">${t('planner.loading')}</div>`;
 
   calData = {};
   // OPTIMIZACIÓN: Filtrar en Firestore, no en cliente
@@ -385,10 +394,10 @@ function renderCalendar(mi) {
   const offshore= active.filter(p => p.mode === 'Offshore');
 
   // Headers
-  let headers = '<th class="name-col">Nombre</th><th class="mode-col">Modo</th><th class="mode-col">Equipo</th><th class="total-col">TOTAL</th>';
+  let headers = `<th class="name-col">${t('planner.col.name')}</th><th class="mode-col">${t('planner.col.mode')}</th><th class="mode-col">${t('planner.col.team')}</th><th class="total-col">${t('planner.col.total')}</th>`;
   for(let d = 1; d <= nDays; d++) {
     const wd = (fw + d - 1) % 7;
-    headers += `<th class="${wd >= 5 ? 'we' : ''}">${d}<br><span style="font-size:9px;opacity:.7">${DAY_NAMES[wd]}</span></th>`;
+    headers += `<th class="${wd >= 5 ? 'we' : ''}">${d}<br><span style="font-size:9px;opacity:.7">${weekdayNames()[wd]}</span></th>`;
   }
 
   let html = `<div class="cal-wrap"><table><thead><tr>${headers}</tr></thead><tbody>`;
@@ -549,7 +558,7 @@ async function saveCell(input) {
   // Validar modo de validación
   const role = sessionStorage.getItem('userRole') || 'user';
   if(isValidating && role !== 'admin') {
-    alert('Sistema en validación. No es posible hacer cambios en este momento.');
+    alert(t('planner.alert.validation'));
     // Revertir el cambio
     const docId = getCalendarDocId(currentYear, MN[curMonth], input.dataset.pid);
     const existing = calData[docId];
@@ -631,7 +640,7 @@ window.saveTeam = async (sel) => {
   // Validar modo de validación
   const role = sessionStorage.getItem('userRole') || 'user';
   if(isValidating && role !== 'admin') {
-    alert('Sistema en validación. No es posible hacer cambios en este momento.');
+    alert(t('planner.alert.validation'));
     return;
   }
 
@@ -669,21 +678,18 @@ window.exportExcel = async () => {
   const btn = document.getElementById('btn-export');
   if (!btn) return;
 
-  btn.textContent = '⏳ Cargando datos...';
+  btn.textContent = t('planner.exporting');
   btn.disabled = true;
 
   try {
     const wb = XLSX.utils.book_new();
 
     // Cargar TODOS los meses de Firebase (no solo el actual)
-    btn.textContent = '⏳ Cargando todos los meses...';
+    btn.textContent = t('planner.exportingAll');
     const allSnap = await getDocs(collection(db, 'calendar'));
     const allCalData = {};
     allSnap.forEach(d => { allCalData[d.id] = d.data(); });
 
-    const MONTHS_FULL = ["January","February","March","April","May","June",
-                         "July","August","September","October","November","December"];
-    const DAY_NAMES_EN = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
     const YEAR = currentYear;
     const DAYS_IN_MONTH = getYearData(YEAR).daysInMonth;
 
@@ -701,11 +707,11 @@ window.exportExcel = async () => {
       const meDate = new Date(currentYear, mi, nDays);
 
       // Fila de cabecera: Nombre, Modo, Equipo, Total, 1..nDays
-      const header = ['Name', 'Mode', 'Team', 'TOTAL'];
+      const header = [t('planner.col.name'), t('planner.col.mode'), t('planner.col.team'), t('planner.col.total')];
       for(let d = 1; d <= nDays; d++) {
         const wd = (fw + d - 1) % 7;
         header.push(`${d}
-${DAY_NAMES_EN[wd]}`);
+${weekdayNames()[wd]}`);
       }
 
       const rows = [header];
@@ -784,25 +790,41 @@ ${DAY_NAMES_EN[wd]}`);
         ...Array(nDays).fill({ wch: 5 })
       ];
 
-      XLSX.utils.book_append_sheet(wb, ws, MONTHS_FULL[mi]);
+      XLSX.utils.book_append_sheet(wb, ws, monthsFull()[mi]);
     }
 
     // Descargar
     XLSX.writeFile(wb, `BT_Capacity_${YEAR}.xlsx`);
-    btn.textContent = '✅ Descargado';
-    setTimeout(() => { btn.textContent = '⬇️ Exportar Excel'; btn.disabled = false; }, 2000);
+    btn.textContent = t('planner.exported');
+    setTimeout(() => { btn.textContent = t('planner.export'); btn.disabled = false; }, 2000);
   } catch(e) {
-    alert('Error al exportar: ' + e.message);
-    btn.textContent = '⬇️ Exportar Excel';
+    alert(t('planner.alert.exportError', { msg: e.message }));
+    btn.textContent = t('planner.export');
     btn.disabled = false;
   }
 };
 
+let lastSaveState = 'saved';
 function setSaveState(state) {
+  lastSaveState = state;
   const el = document.getElementById('save-indicator');
   el.className = `save-indicator ${state}`;
-  el.textContent = state === 'saving' ? '⏳ Guardando...' : state === 'error' ? '❌ Error al guardar' : '✓ Guardado';
+  el.textContent = state === 'saving' ? t('planner.saving') : state === 'error' ? t('planner.saveError') : t('planner.saved');
 }
+
+// Al cambiar de idioma: refresca meses, cabeceras y textos dinámicos sin volver a leer Firebase
+document.addEventListener('langchange', () => {
+  buildMonthNav();
+  if(roster.length) {
+    document.getElementById('topbar-sub').textContent = `${monthName(curMonth)} ${currentYear}`;
+    renderCalendar(curMonth);
+  }
+  setSaveState(lastSaveState);
+  const btn = document.getElementById('btn-export');
+  if(btn && !btn.disabled) btn.textContent = t('planner.export');
+  const banner = document.getElementById('validation-banner');
+  if(banner) banner.textContent = t('planner.validation');
+});
 
 </script>
 </body>

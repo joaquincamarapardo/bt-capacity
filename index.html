@@ -5,11 +5,15 @@
 if (location.hostname.endsWith('github.io')) location.replace('https://bt-capacity.web.app' + location.pathname.replace('/bt-capacity', '') + location.search + location.hash);</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>BT Capacity — Inicio</title>
+<title data-i18n="index.title">BT Capacity — Inicio</title>
+<script src="i18n.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--navy:#0D1B4B;--orange:#F26522;--gray:#F4F4F6;--border:#E0E0E0;--text:#1a1a1a;--muted:#6B7280}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--gray);min-height:100vh;display:flex;align-items:center;justify-content:center}
+.lang-switch{position:fixed;top:12px;right:12px;display:flex;gap:3px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:3px;z-index:10}
+.lang-switch button{border:none;background:transparent;padding:4px 9px;font-size:12px;border-radius:6px;cursor:pointer;color:var(--muted);font-weight:500}
+.lang-switch button.active{background:var(--navy);color:#fff}
 .login-wrap{display:flex;flex-direction:column;align-items:center;gap:20px;padding:2rem}
 .login-card{background:#fff;border-radius:16px;padding:2.5rem 3rem;box-shadow:0 4px 24px rgba(0,0,0,.08);text-align:center;max-width:440px;width:100%}
 .logo{background:var(--navy);color:#fff;width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 1.5rem}
@@ -49,27 +53,32 @@ h1{font-size:22px;font-weight:600;color:var(--navy);margin-bottom:.5rem}
 </head>
 <body>
 
+<div class="lang-switch" role="group" aria-label="Idioma">
+  <button data-lang-btn="es" onclick="setLang('es')">ES</button>
+  <button data-lang-btn="en" onclick="setLang('en')">EN</button>
+</div>
+
 <!-- LOGIN -->
 <div id="login-screen" class="login-wrap">
   <div class="login-card">
     <div class="logo">📊</div>
     <h1>BT Team Capacity</h1>
-    <p class="subtitle">Gestión de capacidad del equipo BT</p>
+    <p class="subtitle" data-i18n="index.subtitle">Gestión de capacidad del equipo BT</p>
     <button class="btn-google" onclick="loginGoogle()">
       <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
-      Acceder con Google
+      <span data-i18n="index.google">Acceder con Google</span>
     </button>
-    <div class="divider">o</div>
-    <button class="btn-email" onclick="window.location='login-email.html'">Acceder con email y contraseña</button>
+    <div class="divider" data-i18n="index.or">o</div>
+    <button class="btn-email" onclick="window.location='login-email.html'" data-i18n="index.email">Acceder con email y contraseña</button>
   </div>
-  <div class="footer-note">Solo usuarios autorizados · Datos almacenados en Google Firebase</div>
+  <div class="footer-note" data-i18n="index.footer">Solo usuarios autorizados · Datos almacenados en Google Firebase</div>
 </div>
 
 <!-- APP HUB -->
 <div id="app-screen">
   <div class="app-header">
     <h2>BT Team Capacity</h2>
-    <p>Selecciona una herramienta</p>
+    <p data-i18n="index.hub">Selecciona una herramienta</p>
   </div>
   <div class="user-bar">
     <div class="user-avatar" id="user-avatar"></div>
@@ -77,23 +86,23 @@ h1{font-size:22px;font-weight:600;color:var(--navy);margin-bottom:.5rem}
       <div class="user-name" id="user-name"></div>
       <div class="user-email" id="user-email"></div>
     </div>
-    <button class="btn-logout" onclick="doLogout()">Salir</button>
+    <button class="btn-logout" onclick="doLogout()" data-i18n="index.logout">Salir</button>
   </div>
   <div class="app-grid">
     <a href="planner.html" class="app-card primary">
       <div class="icon">📅</div>
       <div class="title">Capacity Planner</div>
-      <div class="desc">Calendarios mensuales · Disponibilidad diaria · Ausencias</div>
+      <div class="desc" data-i18n="index.planner.desc">Calendarios mensuales · Disponibilidad diaria · Ausencias</div>
     </a>
     <a href="dashboard.html" class="app-card">
       <div class="icon">📊</div>
       <div class="title">Dashboard</div>
-      <div class="desc">Reportes · Gráficos · Métricas de capacidad</div>
+      <div class="desc" data-i18n="index.dashboard.desc">Reportes · Gráficos · Métricas de capacidad</div>
     </a>
     <a href="admin.html" class="app-card">
       <div class="icon">👥</div>
-      <div class="title">Gestión de equipo</div>
-      <div class="desc">Altas · Bajas · Team Roster</div>
+      <div class="title" data-i18n="index.admin.title">Gestión de equipo</div>
+      <div class="desc" data-i18n="index.admin.desc">Altas · Bajas · Team Roster</div>
     </a>
   </div>
 </div>
@@ -106,7 +115,7 @@ window.loginGoogle = async () => {
   try {
     await signInWithPopup(auth, googleProvider);
   } catch(e) {
-    alert('Error al iniciar sesión: ' + e.message);
+    alert(t('index.alert.error', { msg: e.message }));
   }
 };
 
@@ -129,7 +138,7 @@ onAuthStateChanged(auth, async user => {
       await signOut(auth);
       document.getElementById('login-screen').style.display = 'flex';
       document.getElementById('app-screen').style.display   = 'none';
-      alert('❌ Acceso no autorizado. Contacta con el administrador del equipo BT.');
+      alert(t('index.alert.unauthorized'));
       return;
     }
     const userData = userDoc.data();

@@ -8,7 +8,7 @@ if (location.hostname.endsWith('github.io')) location.replace('https://bt-capaci
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>BT Capacity — Gestión de equipo</title>
+<title data-i18n="adm.pagetitle">BT Capacity — Gestión de equipo</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--navy:#0D1B4B;--orange:#F26522;--gray:#F4F4F6;--border:#E0E0E0;--text:#1a1a1a;--muted:#6B7280;--pale:#E8F0FB}
@@ -69,8 +69,11 @@ tr:hover td{background:#F9FAFB}
 .badge-inactive{background:#FEE2E2;color:#991B1B;padding:2px 7px;border-radius:10px;font-size:10px}
 @media(max-width:600px){.grid2,.grid3{grid-template-columns:1fr}.hrs-grid{grid-template-columns:repeat(4,1fr)}}
 
-/* Modal edición */
+.lang-switch{display:flex;gap:3px;border:1px solid #90CAF9;border-radius:8px;padding:3px}
+.lang-switch button{border:none;background:transparent;padding:4px 9px;font-size:12px;border-radius:6px;cursor:pointer;color:#90CAF9;font-weight:500}
+.lang-switch button.active{background:#90CAF9;color:var(--navy)}
 </style>
+<script src="i18n.js"></script>
 <script src="js/config.js"></script>
 <style>
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:none;align-items:center;justify-content:center;padding:1rem}
@@ -90,78 +93,82 @@ tr:hover td{background:#F9FAFB}
 
 <div class="topbar">
   <div class="topbar-left">
-    <a href="index.html" class="back-btn">← Inicio</a>
+    <a href="index.html" class="back-btn" data-i18n="adm.back">← Inicio</a>
     <div>
-      <div class="topbar-title">Gestión de equipo BT</div>
-      <div class="topbar-sub">Altas · Bajas · Team Roster</div>
+      <div class="topbar-title" data-i18n="adm.title">Gestión de equipo BT</div>
+      <div class="topbar-sub" data-i18n="adm.sub">Altas · Bajas · Team Roster</div>
     </div>
+  </div>
+  <div class="lang-switch" role="group" aria-label="Idioma">
+    <button data-lang-btn="es" onclick="setLang('es')">ES</button>
+    <button data-lang-btn="en" onclick="setLang('en')">EN</button>
   </div>
 </div>
 
 <div class="content">
   <div class="tabs">
-    <button class="tab active" onclick="showTab('alta',this)">➕ Alta</button>
-    <button class="tab" onclick="showTab('baja',this)">➖ Baja</button>
-    <button class="tab" onclick="showTab('roster',this)">👥 Team Roster</button>
-    <button class="tab" onclick="showTab('accesos',this)">🔑 Accesos</button>
-    <button class="tab admin-only" onclick="showTab('configuracion',this)">⚙️ Configuración</button>
-    <button class="tab admin-only" onclick="showTab('validacion',this)">✓ Validación</button>
-    <button class="tab admin-only" onclick="showTab('años',this)">📅 Gestión de Años</button>
-    <button class="tab admin-only" onclick="showTab('festivos',this)">🎉 Festivos</button>
+    <button class="tab active" data-tab="alta" onclick="showTab('alta',this)" data-i18n="adm.tab.alta">➕ Alta</button>
+    <button class="tab" data-tab="baja" onclick="showTab('baja',this)" data-i18n="adm.tab.baja">➖ Baja</button>
+    <button class="tab" data-tab="roster" onclick="showTab('roster',this)" data-i18n="adm.tab.roster">👥 Team Roster</button>
+    <button class="tab" data-tab="accesos" onclick="showTab('accesos',this)" data-i18n="adm.tab.accesos">🔑 Accesos</button>
+    <button class="tab admin-only" data-tab="configuracion" onclick="showTab('configuracion',this)" data-i18n="adm.tab.configuracion">⚙️ Configuración</button>
+    <button class="tab admin-only" data-tab="validacion" onclick="showTab('validacion',this)" data-i18n="adm.tab.validacion">✓ Validación</button>
+    <button class="tab admin-only" data-tab="años" onclick="showTab('años',this)" data-i18n="adm.tab.años">📅 Gestión de Años</button>
+    <button class="tab admin-only" data-tab="festivos" onclick="showTab('festivos',this)" data-i18n="adm.tab.festivos">🎉 Festivos</button>
   </div>
 
   <!-- ALTA -->
   <div id="tab-alta" class="panel active">
     <div class="form-card">
-      <div class="section">Datos de identificación</div>
+      <div class="section" data-i18n="adm.sec.id">Datos de identificación</div>
       <div class="grid3">
-        <div class="field"><label>Nombre completo *</label><input type="text" id="a-nombre" placeholder="Ana García López"></div>
-        <div class="field"><label>Usuario (ID)</label><input type="text" id="a-usuario" placeholder="X123456"></div>
-        <div class="field"><label>Correo electrónico *</label><input type="email" id="a-email" placeholder="nombre.apellido@empresa.com"></div>
+        <div class="field"><label data-i18n="adm.f.name">Nombre completo *</label><input type="text" id="a-nombre" placeholder="Ana García López"></div>
+        <div class="field"><label data-i18n="adm.f.user">Usuario (ID)</label><input type="text" id="a-usuario" placeholder="X123456"></div>
+        <div class="field"><label data-i18n="adm.f.email">Correo electrónico *</label><input type="email" id="a-email" placeholder="nombre.apellido@empresa.com"></div>
       </div>
-      <div class="section">Asignación</div>
+      <div class="section" data-i18n="adm.sec.assign">Asignación</div>
       <div class="grid3">
-        <div class="field"><label>Equipo *</label>
+        <div class="field"><label data-i18n="adm.f.team">Equipo *</label>
           <select id="a-equipo"><option>BT</option><option>Financiacion</option><option>Seguros</option><option>MMPP</option><option>Pagos</option><option>Pasivo</option><option>VOAC</option><option>Halley</option><option>GT</option></select>
         </div>
-        <div class="field"><label>Modalidad *</label>
+        <div class="field"><label data-i18n="adm.f.mode">Modalidad *</label>
           <select id="a-modalidad" onchange="setHrsDefault()"><option>Onsite</option><option>Offshore</option></select>
         </div>
-        <div class="field"><label>Ciudad *</label><input type="text" id="a-ciudad" placeholder="Alicante"></div>
+        <div class="field"><label data-i18n="adm.f.city">Ciudad *</label><input type="text" id="a-ciudad" placeholder="Alicante"></div>
       </div>
-      <div class="section">Periodo</div>
+      <div class="section" data-i18n="adm.sec.period">Periodo</div>
       <div class="grid2">
-        <div class="field"><label>Fecha de alta *</label><input type="date" id="a-inicio"></div>
-        <div class="field"><label>Fecha de baja (opcional)</label><input type="date" id="a-fin"></div>
+        <div class="field"><label data-i18n="adm.f.start">Fecha de alta *</label><input type="date" id="a-inicio"></div>
+        <div class="field"><label data-i18n="adm.f.endOpt">Fecha de baja (opcional)</label><input type="date" id="a-fin"></div>
       </div>
-      <div class="section">Horas por mes</div>
+      <div class="section" data-i18n="adm.sec.hours">Horas por mes</div>
       <div class="hrs-grid">
-        <div class="hrs-cell"><label>Ene</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
-        <div class="hrs-cell"><label>Feb</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
-        <div class="hrs-cell"><label>Mar</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
-        <div class="hrs-cell"><label>Abr</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
-        <div class="hrs-cell"><label>May</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
-        <div class="hrs-cell"><label>Jun</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
-        <div class="hrs-cell"><label>Jul</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
-        <div class="hrs-cell"><label>Ago</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
-        <div class="hrs-cell"><label>Sep</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
-        <div class="hrs-cell"><label>Oct</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
-        <div class="hrs-cell"><label>Nov</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
-        <div class="hrs-cell"><label>Dic</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
+        <div class="hrs-cell"><label data-i18n="adm.mon.0">Ene</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
+        <div class="hrs-cell"><label data-i18n="adm.mon.1">Feb</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
+        <div class="hrs-cell"><label data-i18n="adm.mon.2">Mar</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
+        <div class="hrs-cell"><label data-i18n="adm.mon.3">Abr</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
+        <div class="hrs-cell"><label data-i18n="adm.mon.4">May</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
+        <div class="hrs-cell"><label data-i18n="adm.mon.5">Jun</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
+        <div class="hrs-cell"><label data-i18n="adm.mon.6">Jul</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
+        <div class="hrs-cell"><label data-i18n="adm.mon.7">Ago</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
+        <div class="hrs-cell"><label data-i18n="adm.mon.8">Sep</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
+        <div class="hrs-cell"><label data-i18n="adm.mon.9">Oct</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
+        <div class="hrs-cell"><label data-i18n="adm.mon.10">Nov</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
+        <div class="hrs-cell"><label data-i18n="adm.mon.11">Dic</label><input class="hrs" type="number" value="8" min="1" max="12"></div>
       </div>
-      <div class="section">Jornada flexible</div>
+      <div class="section" data-i18n="adm.sec.flex">Jornada flexible</div>
       <div class="toggle-row">
         <label class="toggle"><input type="checkbox" id="a-flex"><span class="slider"></span></label>
         <div class="toggle-info">
-          <strong>Acuerdo de jornada flexible / Flex work</strong>
-          <span>Se registrará en el roster y en los calendarios</span>
+          <strong data-i18n="adm.flex.title">Acuerdo de jornada flexible / Flex work</strong>
+          <span data-i18n="adm.flex.desc">Se registrará en el roster y en los calendarios</span>
         </div>
       </div>
-      <div class="note">ℹ️ Al confirmar, la persona se añadirá al roster y aparecerá en los calendarios mensuales correspondientes con sus horas diarias.</div>
-      <div class="success-msg" id="alta-success">✅ Alta registrada correctamente en Firebase.</div>
+      <div class="note" data-i18n="adm.note.alta">ℹ️ Al confirmar, la persona se añadirá al roster y aparecerá en los calendarios mensuales correspondientes con sus horas diarias.</div>
+      <div class="success-msg" id="alta-success" data-i18n="adm.msg.altaOk">✅ Alta registrada correctamente en Firebase.</div>
       <div class="actions">
-        <button class="btn-secondary" onclick="resetAlta()">Limpiar</button>
-        <button class="btn-primary" onclick="confirmarAlta()">Confirmar alta</button>
+        <button class="btn-secondary" onclick="resetAlta()" data-i18n="adm.btn.clear">Limpiar</button>
+        <button class="btn-primary" onclick="confirmarAlta()" data-i18n="adm.btn.confirmAlta">Confirmar alta</button>
       </div>
     </div>
   </div>
@@ -169,21 +176,21 @@ tr:hover td{background:#F9FAFB}
   <!-- BAJA -->
   <div id="tab-baja" class="panel">
     <div class="form-card">
-      <div class="section">Seleccionar persona</div>
+      <div class="section" data-i18n="adm.sec.select">Seleccionar persona</div>
       <div class="grid2">
-        <div class="field"><label>Nombre *</label>
-          <select id="b-nombre"><option value="">— Seleccionar persona —</option></select>
+        <div class="field"><label data-i18n="adm.f.name1">Nombre *</label>
+          <select id="b-nombre"><option value="" data-i18n="adm.opt.selectPerson">— Seleccionar persona —</option></select>
         </div>
-        <div class="field"><label>Fecha de baja *</label><input type="date" id="b-fecha"></div>
+        <div class="field"><label data-i18n="adm.f.endReq">Fecha de baja *</label><input type="date" id="b-fecha"></div>
       </div>
-      <div class="field" style="margin-top:12px"><label>Motivo</label>
-        <select id="b-motivo"><option>Fin de contrato</option><option>Rotación interna</option><option>Baja voluntaria</option><option>Otro</option></select>
+      <div class="field" style="margin-top:12px"><label data-i18n="adm.f.reason">Motivo</label>
+        <select id="b-motivo"><option value="Fin de contrato" data-i18n="adm.reason.contract">Fin de contrato</option><option value="Rotación interna" data-i18n="adm.reason.rotation">Rotación interna</option><option value="Baja voluntaria" data-i18n="adm.reason.voluntary">Baja voluntaria</option><option value="Otro" data-i18n="adm.reason.other">Otro</option></select>
       </div>
-      <div class="note note-warn">⚠️ Los días posteriores a la fecha de baja se marcarán como inactivos en los calendarios. Esta acción se puede revertir.</div>
-      <div class="success-msg" id="baja-success">✅ Baja registrada correctamente en Firebase.</div>
+      <div class="note note-warn" data-i18n="adm.note.baja">⚠️ Los días posteriores a la fecha de baja se marcarán como inactivos en los calendarios. Esta acción se puede revertir.</div>
+      <div class="success-msg" id="baja-success" data-i18n="adm.msg.bajaOk">✅ Baja registrada correctamente en Firebase.</div>
       <div class="actions">
-        <button class="btn-secondary" onclick="resetBaja()">Limpiar</button>
-        <button class="btn-danger" onclick="confirmarBaja()">Confirmar baja</button>
+        <button class="btn-secondary" onclick="resetBaja()" data-i18n="adm.btn.clear">Limpiar</button>
+        <button class="btn-danger" onclick="confirmarBaja()" data-i18n="adm.btn.confirmBaja">Confirmar baja</button>
       </div>
     </div>
   </div>
@@ -191,26 +198,26 @@ tr:hover td{background:#F9FAFB}
   <!-- ROSTER -->
   <div id="tab-roster" class="panel">
     <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:1rem;align-items:center">
-      <button class="btn-primary" onclick="downloadExcel()" id="btn-download">⬇️ Descargar Excel</button>
+      <button class="btn-primary" onclick="downloadExcel()" id="btn-download" data-i18n="adm.btn.download">⬇️ Descargar Excel</button>
       <div style="display:flex;gap:8px;align-items:center;background:#fff;padding:8px 12px;border-radius:8px;border:1px solid var(--border)">
-        <span style="font-size:12px;color:var(--muted);font-weight:500">Copiar emails:</span>
+        <span style="font-size:12px;color:var(--muted);font-weight:500" data-i18n="adm.copy.label">Copiar emails:</span>
         <select id="email-mode" style="font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid var(--border)">
-          <option value="all">Todos activos</option>
-          <option value="Onsite">Solo Onsite activos</option>
-          <option value="Offshore">Solo Offshore activos</option>
+          <option value="all" data-i18n="adm.copy.all">Todos activos</option>
+          <option value="Onsite" data-i18n="adm.copy.onsite">Solo Onsite activos</option>
+          <option value="Offshore" data-i18n="adm.copy.offshore">Solo Offshore activos</option>
         </select>
-        <button class="btn-primary" style="padding:6px 14px;font-size:12px" onclick="copyEmails()">📋 Copiar emails</button>
-        <span id="email-copied" style="font-size:11px;color:#166534;display:none">✓ Copiado</span>
+        <button class="btn-primary" style="padding:6px 14px;font-size:12px" onclick="copyEmails()" data-i18n="adm.btn.copy">📋 Copiar emails</button>
+        <span id="email-copied" style="font-size:11px;color:#166534;display:none" data-i18n="adm.copy.done">✓ Copiado</span>
       </div>
     </div>
     <div class="tw">
       <table>
         <thead><tr>
-          <th>#</th><th>Nombre</th><th>Usuario</th><th>Email</th>
-          <th>Equipo</th><th>Modo</th><th>Ciudad</th>
-          <th>Alta</th><th>Baja</th><th>Flex</th><th>Acciones</th>
+          <th>#</th><th data-i18n="adm.th.name">Nombre</th><th data-i18n="adm.th.user">Usuario</th><th data-i18n="adm.th.email">Email</th>
+          <th data-i18n="adm.th.team">Equipo</th><th data-i18n="adm.th.mode">Modo</th><th data-i18n="adm.th.city">Ciudad</th>
+          <th data-i18n="adm.th.start">Alta</th><th data-i18n="adm.th.end">Baja</th><th data-i18n="adm.th.flex">Flex</th><th data-i18n="adm.th.actions">Acciones</th>
         </tr></thead>
-        <tbody id="roster-tbody"><tr><td colspan="10" style="text-align:center;padding:2rem;color:var(--muted)">Cargando...</td></tr></tbody>
+        <tbody id="roster-tbody"><tr><td colspan="10" style="text-align:center;padding:2rem;color:var(--muted)" data-i18n="adm.loading">Cargando...</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -218,25 +225,25 @@ tr:hover td{background:#F9FAFB}
   <!-- Accesos -->
   <div id="tab-accesos" class="panel">
     <div class="form-card">
-      <div class="section">Crear cuenta de usuario</div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6">
+      <div class="section" data-i18n="adm.acc.title">Crear cuenta de usuario</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6" data-i18n="adm.acc.help">
         Usa esta herramienta para dar de alta la cuenta de un usuario nuevo con una contraseña inicial.
         El usuario podrá cambiarla después desde la pantalla de login.
       </p>
       <div class="grid2">
-        <div class="field"><label>Email del usuario *</label>
+        <div class="field"><label data-i18n="adm.acc.email">Email del usuario *</label>
           <select id="acc-email" style="font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid var(--border)">
-            <option value="">— Seleccionar persona —</option>
+            <option value="" data-i18n="adm.opt.selectPerson">— Seleccionar persona —</option>
           </select>
         </div>
-        <div class="field"><label>Contraseña temporal *</label>
-          <input type="text" id="acc-pass" placeholder="Mínimo 6 caracteres" value="BT2026!">
+        <div class="field"><label data-i18n="adm.acc.pass">Contraseña temporal *</label>
+          <input type="text" id="acc-pass" data-i18n-placeholder="adm.acc.passPh" placeholder="Mínimo 6 caracteres" value="BT2026!">
         </div>
       </div>
-      <div class="note">ℹ️ Solo crea cuentas <strong>nuevas</strong>: se crean con la contraseña indicada y se envían las credenciales por email (Brevo). Si la cuenta <strong>ya existe</strong>, no se modifica; para cambiar su contraseña usa el script set-password.</div>
-      <div class="success-msg" id="acc-success">✅ Cuenta creada/actualizada correctamente.</div>
+      <div class="note" data-i18n-html="adm.acc.note">ℹ️ Solo crea cuentas <strong>nuevas</strong>: se crean con la contraseña indicada y se envían las credenciales por email (Brevo). Si la cuenta <strong>ya existe</strong>, no se modifica; para cambiar su contraseña usa el script set-password.</div>
+      <div class="success-msg" id="acc-success" data-i18n="adm.msg.accOk">✅ Cuenta creada/actualizada correctamente.</div>
       <div class="actions">
-        <button class="btn-primary" onclick="crearCuentaUsuario()">🔑 Crear cuenta</button>
+        <button class="btn-primary" onclick="crearCuentaUsuario()" data-i18n="adm.btn.createAcc">🔑 Crear cuenta</button>
       </div>
     </div>
   </div>
@@ -245,28 +252,28 @@ tr:hover td{background:#F9FAFB}
   <div id="tab-configuracion" class="panel">
     <!-- Configuración Brevo para emails -->
     <div class="form-card">
-      <div class="section">⚙️ Configuración de Emails (Brevo)</div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6">
+      <div class="section" data-i18n="adm.cfg.title">⚙️ Configuración de Emails (Brevo)</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6" data-i18n="adm.cfg.help">
         Configura tu API Key de Brevo para enviar emails de bienvenida a nuevos usuarios. Se guardará localmente en tu navegador.
       </p>
       <div class="field">
-        <label>API Key de Brevo *</label>
-        <input type="password" id="brevo-api-key" placeholder="Tu API Key de Brevo (se guarda localmente)">
+        <label data-i18n="adm.cfg.label">API Key de Brevo *</label>
+        <input type="password" id="brevo-api-key" data-i18n-placeholder="adm.cfg.ph" placeholder="Tu API Key de Brevo (se guarda localmente)">
       </div>
-      <div class="note">ℹ️ Obtén tu API Key en: <strong>https://app.brevo.com/settings/keys/api</strong></div>
+      <div class="note" data-i18n-html="adm.cfg.note">ℹ️ Obtén tu API Key en: <strong>https://app.brevo.com/settings/keys/api</strong></div>
       <div class="actions">
-        <button class="btn-primary" onclick="guardarBrevoKey()">💾 Guardar API Key</button>
-        <button class="btn-secondary" onclick="verificarBrevoKey()">✓ Verificar Conexión</button>
+        <button class="btn-primary" onclick="guardarBrevoKey()" data-i18n="adm.btn.saveKey">💾 Guardar API Key</button>
+        <button class="btn-secondary" onclick="verificarBrevoKey()" data-i18n="adm.btn.verify">✓ Verificar Conexión</button>
       </div>
-      <div class="success-msg" id="brevo-success">✅ API Key guardada correctamente.</div>
+      <div class="success-msg" id="brevo-success" data-i18n="adm.msg.keyOk">✅ API Key guardada correctamente.</div>
     </div>
   </div>
 
   <!-- VALIDACIÓN DE DATOS -->
   <div id="tab-validacion" class="panel">
     <div class="form-card">
-      <div class="section">Modo de validación</div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6">
+      <div class="section" data-i18n="adm.val.title">Modo de validación</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6" data-i18n="adm.val.help">
         Activa el modo de validación para prevenir que usuarios normales hagan cambios mientras verificas que los datos migraron correctamente.
       </p>
       <div class="toggle-row">
@@ -276,91 +283,91 @@ tr:hover td{background:#F9FAFB}
           <span id="validation-subtitle">Los usuarios pueden editar normalmente</span>
         </div>
       </div>
-      <div class="note note-warn" id="validation-note" style="display:none">⚠️ El modo de validación está ACTIVO. Los usuarios normales no pueden hacer cambios.</div>
-      <div class="success-msg" id="validation-success">✅ Modo de validación actualizado.</div>
+      <div class="note note-warn" id="validation-note" style="display:none" data-i18n="adm.val.note">⚠️ El modo de validación está ACTIVO. Los usuarios normales no pueden hacer cambios.</div>
+      <div class="success-msg" id="validation-success" data-i18n="adm.msg.valOk">✅ Modo de validación actualizado.</div>
     </div>
   </div>
 
   <!-- GESTIÓN DE AÑOS -->
   <div id="tab-festivos" class="panel">
     <div class="form-card">
-      <div class="section">Festivos por ciudad</div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6">
+      <div class="section" data-i18n="adm.fest.title">Festivos por ciudad</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6" data-i18n-html="adm.fest.help">
         Carga los festivos publicados de una ciudad. Se aplican como día <strong>F</strong> en los calendarios de las personas de esa ciudad que estén activas ese año. Las ausencias (H, L, S…) no se sobrescriben. Si quitas un festivo de la lista, su día vuelve a la jornada normal.
       </p>
       <div class="grid2">
-        <div class="field"><label>Ciudad *</label><select id="fest-ciudad" onchange="cargarFestivos()"></select></div>
-        <div class="field"><label>Año *</label><select id="fest-anio" onchange="cargarFestivos()"></select></div>
+        <div class="field"><label data-i18n="adm.f.city">Ciudad *</label><select id="fest-ciudad" onchange="cargarFestivos()"></select></div>
+        <div class="field"><label data-i18n="adm.fest.year">Año *</label><select id="fest-anio" onchange="cargarFestivos()"></select></div>
       </div>
       <div class="field" style="margin-top:1rem">
-        <label>Festivos (uno por línea: AAAA-MM-DD Nombre, o DD/MM/AAAA Nombre)</label>
+        <label data-i18n="adm.fest.lines">Festivos (uno por línea: AAAA-MM-DD Nombre, o DD/MM/AAAA Nombre)</label>
         <textarea id="fest-texto" rows="12" style="font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);font-family:inherit" placeholder="2027-01-01 Año Nuevo&#10;2027-01-06 Epifanía del Señor"></textarea>
       </div>
       <div id="fest-msg" class="note" style="display:none;white-space:pre-line"></div>
       <div style="margin-top:1rem">
-        <button class="btn-primary" onclick="guardarFestivos()">Guardar y aplicar a calendarios</button>
+        <button class="btn-primary" onclick="guardarFestivos()" data-i18n="adm.fest.save">Guardar y aplicar a calendarios</button>
       </div>
     </div>
   </div>
   <div id="tab-años" class="panel">
     <!-- Crear nuevo año -->
     <div class="form-card" style="margin-bottom:1.5rem">
-      <div class="section">Crear nuevo año</div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6">
+      <div class="section" data-i18n="adm.years.createTitle">Crear nuevo año</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6" data-i18n="adm.years.createHelp">
         Agrega un nuevo año a la aplicación. Se habilitará automáticamente para usuarios normales y podrán planificar capacidad en ese año.
       </p>
       <div class="grid2">
         <div class="field">
-          <label>Año nuevo *</label>
+          <label data-i18n="adm.years.new">Año nuevo *</label>
           <input type="number" id="new-year-input" placeholder="2036" min="2026" max="2099">
         </div>
         <div class="field">
           <label style="visibility:hidden">.</label>
-          <button class="btn-primary" onclick="confirmarCrearAño()" style="width:100%;padding:10px">➕ Crear año</button>
+          <button class="btn-primary" onclick="confirmarCrearAño()" style="width:100%;padding:10px" data-i18n="adm.years.createBtn">➕ Crear año</button>
         </div>
       </div>
-      <div class="note">ℹ️ El nuevo año estará disponible inmediatamente en Capacity Planner y Dashboard.</div>
-      <div class="success-msg" id="create-year-success">✅ Año creado correctamente.</div>
+      <div class="note" data-i18n="adm.years.createNote">ℹ️ El nuevo año estará disponible inmediatamente en Capacity Planner y Dashboard.</div>
+      <div class="success-msg" id="create-year-success" data-i18n="adm.msg.yearOk">✅ Año creado correctamente.</div>
       <div style="background:#FFF5F5;border:1px solid #FECACA;border-radius:8px;padding:10px 14px;margin-top:1rem;display:none;font-size:12px;color:#991B1B" id="create-year-error"></div>
     </div>
 
     <!-- Copiar datos de año anterior -->
     <div class="form-card" style="margin-bottom:1.5rem">
-      <div class="section">Copiar datos de año anterior</div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6">
+      <div class="section" data-i18n="adm.years.copyTitle">Copiar datos de año anterior</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6" data-i18n="adm.years.copyHelp">
         Copia la información de equipo, disponibilidad y asignaciones de un año a otro. Útil para inicializar un año nuevo con datos del anterior.
       </p>
       <div class="grid2">
         <div class="field">
-          <label>Copiar desde (año origen) *</label>
-          <select id="copy-from-year"><option value="">-- Selecciona año --</option></select>
+          <label data-i18n="adm.years.from">Copiar desde (año origen) *</label>
+          <select id="copy-from-year"><option value="" data-i18n="adm.opt.selectYear">-- Selecciona año --</option></select>
         </div>
         <div class="field">
-          <label>Copiar a (año destino) *</label>
-          <select id="copy-to-year"><option value="">-- Selecciona año --</option></select>
+          <label data-i18n="adm.years.to">Copiar a (año destino) *</label>
+          <select id="copy-to-year"><option value="" data-i18n="adm.opt.selectYear">-- Selecciona año --</option></select>
         </div>
       </div>
-      <div class="note note-warn">⚠️ Se copiarán TODOS los datos del año origen. Si el año destino ya tiene datos, serán sobrescritos.</div>
-      <div class="success-msg" id="copy-year-success">✅ Datos copiados correctamente.</div>
+      <div class="note note-warn" data-i18n="adm.years.copyWarn">⚠️ Se copiarán TODOS los datos del año origen. Si el año destino ya tiene datos, serán sobrescritos.</div>
+      <div class="success-msg" id="copy-year-success" data-i18n="adm.msg.copyOk">✅ Datos copiados correctamente.</div>
       <div style="background:#FFF5F5;border:1px solid #FECACA;border-radius:8px;padding:10px 14px;margin-top:1rem;display:none;font-size:12px;color:#991B1B" id="copy-year-error"></div>
       <div class="actions">
-        <button class="btn-primary" onclick="confirmarCopiarAño()">📋 Copiar año</button>
+        <button class="btn-primary" onclick="confirmarCopiarAño()" data-i18n="adm.years.copyBtn">📋 Copiar año</button>
       </div>
     </div>
 
     <!-- Años visibles para usuarios normales -->
     <div class="form-card">
-      <div class="section">Años visibles para usuarios normales</div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6">
+      <div class="section" data-i18n="adm.years.visibleTitle">Años visibles para usuarios normales</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6" data-i18n="adm.years.visibleHelp">
         Selecciona qué años pueden ver los usuarios normales en Capacity Planner y Dashboard. Los admins siempre ven todos los años.
       </p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;margin-bottom:1.5rem" id="años-grid">
         <!-- Se llenará dinámicamente -->
       </div>
-      <div class="note">ℹ️ Los cambios afectarán inmediatamente a todos los usuarios normales.</div>
-      <div class="success-msg" id="años-success">✅ Años visibles actualizados correctamente.</div>
+      <div class="note" data-i18n="adm.years.visibleNote">ℹ️ Los cambios afectarán inmediatamente a todos los usuarios normales.</div>
+      <div class="success-msg" id="años-success" data-i18n="adm.msg.visibleOk">✅ Años visibles actualizados correctamente.</div>
       <div class="actions">
-        <button class="btn-primary" onclick="guardarAñosVisibles()">💾 Guardar cambios</button>
+        <button class="btn-primary" onclick="guardarAñosVisibles()" data-i18n="adm.years.saveVisible">💾 Guardar cambios</button>
       </div>
     </div>
   </div>
@@ -371,54 +378,54 @@ tr:hover td{background:#F9FAFB}
 <div class="modal-overlay" id="modal-overlay">
   <div class="modal">
     <div class="modal-header">
-      <h3>✏️ Editar persona</h3>
+      <h3 data-i18n="adm.modal.title">✏️ Editar persona</h3>
       <button class="modal-close" onclick="closeModal()">✕</button>
     </div>
-    <div class="section">Datos de identificación</div>
+    <div class="section" data-i18n="adm.sec.id">Datos de identificación</div>
     <div class="grid3">
-      <div class="field"><label>Nombre completo *</label><input type="text" id="e-nombre"></div>
-      <div class="field"><label>Usuario (ID)</label><input type="text" id="e-usuario"></div>
-      <div class="field"><label>Email *</label><input type="email" id="e-email"></div>
+      <div class="field"><label data-i18n="adm.f.name">Nombre completo *</label><input type="text" id="e-nombre"></div>
+      <div class="field"><label data-i18n="adm.f.user">Usuario (ID)</label><input type="text" id="e-usuario"></div>
+      <div class="field"><label data-i18n="adm.f.email2">Email *</label><input type="email" id="e-email"></div>
     </div>
-    <div class="section">Asignación</div>
+    <div class="section" data-i18n="adm.sec.assign">Asignación</div>
     <div class="grid3">
-      <div class="field"><label>Equipo</label>
+      <div class="field"><label data-i18n="adm.f.team2">Equipo</label>
         <select id="e-equipo"><option>BT</option><option>Financiacion</option><option>Seguros</option><option>MMPP</option><option>Pagos</option><option>Pasivo</option><option>VOAC</option><option>Halley</option><option>GT</option></select>
       </div>
-      <div class="field"><label>Modalidad</label>
+      <div class="field"><label data-i18n="adm.f.mode2">Modalidad</label>
         <select id="e-modalidad"><option>Onsite</option><option>Offshore</option></select>
       </div>
-      <div class="field"><label>Ciudad</label><input type="text" id="e-ciudad"></div>
+      <div class="field"><label data-i18n="adm.f.city2">Ciudad</label><input type="text" id="e-ciudad"></div>
     </div>
-    <div class="section">Periodo</div>
+    <div class="section" data-i18n="adm.sec.period">Periodo</div>
     <div class="grid2">
-      <div class="field"><label>Fecha de alta</label><input type="date" id="e-inicio"></div>
-      <div class="field"><label>Fecha de baja (vaciar para reactivar)</label><input type="date" id="e-fin"></div>
+      <div class="field"><label data-i18n="adm.f.start2">Fecha de alta</label><input type="date" id="e-inicio"></div>
+      <div class="field"><label data-i18n="adm.f.endReact">Fecha de baja (vaciar para reactivar)</label><input type="date" id="e-fin"></div>
     </div>
-    <div class="section">Horas por mes</div>
-    <div class="field"><label>Año de las horas</label><select id="e-hrs-year" onchange="cargarHorasEdicion()"></select></div>
+    <div class="section" data-i18n="adm.sec.hours">Horas por mes</div>
+    <div class="field"><label data-i18n="adm.modal.hoursYear">Año de las horas</label><select id="e-hrs-year" onchange="cargarHorasEdicion()"></select></div>
     <div class="hrs-grid">
-      <div class="hrs-cell"><label>Ene</label><input class="e-hrs" type="number" min="1" max="12"></div>
-      <div class="hrs-cell"><label>Feb</label><input class="e-hrs" type="number" min="1" max="12"></div>
-      <div class="hrs-cell"><label>Mar</label><input class="e-hrs" type="number" min="1" max="12"></div>
-      <div class="hrs-cell"><label>Abr</label><input class="e-hrs" type="number" min="1" max="12"></div>
-      <div class="hrs-cell"><label>May</label><input class="e-hrs" type="number" min="1" max="12"></div>
-      <div class="hrs-cell"><label>Jun</label><input class="e-hrs" type="number" min="1" max="12"></div>
-      <div class="hrs-cell"><label>Jul</label><input class="e-hrs" type="number" min="1" max="12"></div>
-      <div class="hrs-cell"><label>Ago</label><input class="e-hrs" type="number" min="1" max="12"></div>
-      <div class="hrs-cell"><label>Sep</label><input class="e-hrs" type="number" min="1" max="12"></div>
-      <div class="hrs-cell"><label>Oct</label><input class="e-hrs" type="number" min="1" max="12"></div>
-      <div class="hrs-cell"><label>Nov</label><input class="e-hrs" type="number" min="1" max="12"></div>
-      <div class="hrs-cell"><label>Dic</label><input class="e-hrs" type="number" min="1" max="12"></div>
+      <div class="hrs-cell"><label data-i18n="adm.mon.0">Ene</label><input class="e-hrs" type="number" min="1" max="12"></div>
+      <div class="hrs-cell"><label data-i18n="adm.mon.1">Feb</label><input class="e-hrs" type="number" min="1" max="12"></div>
+      <div class="hrs-cell"><label data-i18n="adm.mon.2">Mar</label><input class="e-hrs" type="number" min="1" max="12"></div>
+      <div class="hrs-cell"><label data-i18n="adm.mon.3">Abr</label><input class="e-hrs" type="number" min="1" max="12"></div>
+      <div class="hrs-cell"><label data-i18n="adm.mon.4">May</label><input class="e-hrs" type="number" min="1" max="12"></div>
+      <div class="hrs-cell"><label data-i18n="adm.mon.5">Jun</label><input class="e-hrs" type="number" min="1" max="12"></div>
+      <div class="hrs-cell"><label data-i18n="adm.mon.6">Jul</label><input class="e-hrs" type="number" min="1" max="12"></div>
+      <div class="hrs-cell"><label data-i18n="adm.mon.7">Ago</label><input class="e-hrs" type="number" min="1" max="12"></div>
+      <div class="hrs-cell"><label data-i18n="adm.mon.8">Sep</label><input class="e-hrs" type="number" min="1" max="12"></div>
+      <div class="hrs-cell"><label data-i18n="adm.mon.9">Oct</label><input class="e-hrs" type="number" min="1" max="12"></div>
+      <div class="hrs-cell"><label data-i18n="adm.mon.10">Nov</label><input class="e-hrs" type="number" min="1" max="12"></div>
+      <div class="hrs-cell"><label data-i18n="adm.mon.11">Dic</label><input class="e-hrs" type="number" min="1" max="12"></div>
     </div>
-    <div class="section">Jornada flexible</div>
+    <div class="section" data-i18n="adm.sec.flex">Jornada flexible</div>
     <div class="toggle-row">
       <label class="toggle"><input type="checkbox" id="e-flex"><span class="slider"></span></label>
-      <div class="toggle-info"><strong>Acuerdo de jornada flexible</strong><span>Flex work</span></div>
+      <div class="toggle-info"><strong data-i18n="adm.flex.title2">Acuerdo de jornada flexible</strong><span>Flex work</span></div>
     </div>
     <div class="actions">
-      <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
-      <button class="btn-primary" onclick="guardarEdicion()">Guardar cambios</button>
+      <button class="btn-secondary" onclick="closeModal()" data-i18n="adm.btn.cancel">Cancelar</button>
+      <button class="btn-primary" onclick="guardarEdicion()" data-i18n="adm.btn.saveChanges">Guardar cambios</button>
     </div>
   </div>
 </div>
@@ -432,7 +439,7 @@ tr:hover td{background:#F9FAFB}
     </div>
     <p id="confirm-message" style="font-size:13px;color:var(--muted);margin-bottom:1.5rem;line-height:1.6"></p>
     <div class="actions">
-      <button class="btn-secondary" onclick="closeConfirmModal()">Cancelar</button>
+      <button class="btn-secondary" onclick="closeConfirmModal()" data-i18n="adm.btn.cancel">Cancelar</button>
       <button class="btn-primary" id="confirm-btn" onclick="executeConfirmAction()">Confirmar</button>
     </div>
   </div>
@@ -442,7 +449,7 @@ tr:hover td{background:#F9FAFB}
 import { auth, db, onAuthStateChanged, collection, getDocs, doc, setDoc, getDoc, onSnapshot, writeBatch, query, where }
   from './firebase-config.js';
 
-const MNS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const tx = (k, v) => window.t(k, v);
 
 // Auth guard — solo admins pueden editar/eliminar
 onAuthStateChanged(auth, user => {
@@ -454,7 +461,7 @@ onAuthStateChanged(auth, user => {
     // USUARIOS NORMALES: Solo pueden ver Team Roster
     // Ocultar TODAS las pestañas excepto Team Roster
     document.querySelectorAll('.tab').forEach(t => {
-      if(!t.textContent.includes('Team Roster')) {
+      if(t.dataset.tab !== 'roster') {
         t.style.display = 'none';
       }
     });
@@ -491,7 +498,7 @@ async function loadRoster() {
   // Poblar selector de accesos
   const accSel = document.getElementById('acc-email');
   if(accSel) {
-    accSel.innerHTML = '<option value="">— Seleccionar persona —</option>';
+    accSel.innerHTML = '<option value="" data-i18n="adm.opt.selectPerson">' + tx('adm.opt.selectPerson') + '</option>';
     people.filter(p => p.email).forEach(p => {
       const o = document.createElement('option');
       o.value = p.email; o.textContent = `${p.name} (${p.email})`;
@@ -502,7 +509,7 @@ async function loadRoster() {
   // Tabla roster
   const tbody = document.getElementById('roster-tbody');
   if(people.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:2rem;color:var(--muted)">Sin datos — importa el Excel para comenzar</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:2rem;color:var(--muted)">' + tx('adm.roster.empty') + '</td></tr>';
   } else {
     tbody.innerHTML = people.map((p,i) => `<tr>
       <td>${i+1}</td>
@@ -515,18 +522,20 @@ async function loadRoster() {
       <td>${p.start||'—'}</td>
       <td>${p.end||'—'}</td>
       <td>${p.flex?'✓':''}</td>
-      <td>${window._isAdmin ? `<button class="btn-edit" onclick="openEdit('${p.id}')">✏️ Editar</button><button class="btn-delete" onclick="eliminarPersona('${p.id}','${p.name}')">🗑️</button>` : '—'}</td>
+      <td>${window._isAdmin ? `<button class="btn-edit" onclick="openEdit('${p.id}')">${tx('adm.btn.edit')}</button><button class="btn-delete" onclick="eliminarPersona('${p.id}','${p.name}')">🗑️</button>` : '—'}</td>
     </tr>`).join('');
   }
 
   // Selector baja
   const sel = document.getElementById('b-nombre');
-  sel.innerHTML = '<option value="">— Seleccionar —</option>';
+  const prevBaja = sel.value;
+  sel.innerHTML = '<option value="">' + tx('adm.opt.select') + '</option>';
   people.filter(p=>!p.end).forEach(p => {
     const o = document.createElement('option');
     o.value = p.id; o.textContent = `${p.name} (${p.mode})`;
     sel.appendChild(o);
   });
+  sel.value = prevBaja;
 }
 
 // Alta
@@ -539,7 +548,7 @@ window.confirmarAlta = async () => {
   const nombre = document.getElementById('a-nombre').value.trim();
   const email  = document.getElementById('a-email').value.trim();
   const inicio = document.getElementById('a-inicio').value;
-  if(!nombre || !email || !inicio) { alert('Rellena los campos obligatorios: Nombre, Email y Fecha de alta.'); return; }
+  if(!nombre || !email || !inicio) { alert(tx('adm.alert.requiredAlta')); return; }
 
   const hrs = Array.from(document.querySelectorAll('.hrs')).map(i => parseInt(i.value)||8);
   const id  = nombre.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
@@ -582,11 +591,11 @@ window.confirmarAlta = async () => {
     }
 
     document.getElementById('alta-success').textContent =
-      `✅ Alta registrada correctamente. Calendarios creados para ${mesesCreados} meses en todos los años.`;
+      tx('adm.msg.altaDone', { n: mesesCreados });
     document.getElementById('alta-success').style.display = 'block';
     setTimeout(() => document.getElementById('alta-success').style.display = 'none', 4000);
     loadRoster();
-  } catch(e) { alert('Error: ' + e.message); }
+  } catch(e) { alert(tx('adm.alert.error', { msg: e.message })); }
 };
 
 window.resetAlta = () => {
@@ -599,7 +608,7 @@ window.resetAlta = () => {
 window.confirmarBaja = async () => {
   const id    = document.getElementById('b-nombre').value;
   const fecha = document.getElementById('b-fecha').value;
-  if(!id || !fecha) { alert('Selecciona una persona y una fecha de baja.'); return; }
+  if(!id || !fecha) { alert(tx('adm.alert.selectPersonDate')); return; }
   try {
     // 1. Actualizar roster con fecha de baja
     const person = window._rosterPeople.find(x => x.id === id);
@@ -619,15 +628,15 @@ window.confirmarBaja = async () => {
         await delDoc(doc(db, 'users', userId)).catch(() => {});
       }
 
-      document.getElementById('baja-success').textContent = '✅ Baja registrada, calendarios actualizados y acceso revocado.';
+      document.getElementById('baja-success').textContent = tx('adm.msg.bajaFull');
     } else {
-      document.getElementById('baja-success').textContent = '✅ Baja registrada correctamente.';
+      document.getElementById('baja-success').textContent = tx('adm.msg.bajaSimple');
     }
 
     document.getElementById('baja-success').style.display = 'block';
     setTimeout(() => document.getElementById('baja-success').style.display = 'none', 3000);
     loadRoster();
-  } catch(e) { alert('Error: ' + e.message); }
+  } catch(e) { alert(tx('adm.alert.error', { msg: e.message })); }
 };
 
 window.resetBaja = () => {
@@ -638,14 +647,14 @@ window.resetBaja = () => {
 // ── Descargar Excel ──────────────────────────────────────────────────────
 window.downloadExcel = () => {
   if(!window._rosterPeople || !window._rosterPeople.length) {
-    alert('No hay datos en el roster todavía.'); return;
+    alert(tx('adm.alert.noData')); return;
   }
-  const MNS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-  const headers = ['#','Nombre','Usuario','Email','Equipo','Modalidad','Ciudad','Fecha alta','Fecha baja','Flex work',
+  const MNS = window.monthsShort();
+  const headers = ['#', tx('adm.csv.name'), tx('adm.csv.user'), tx('adm.csv.email'), tx('adm.csv.team'), tx('adm.csv.mode'), tx('adm.csv.city'), tx('adm.csv.start'), tx('adm.csv.end'), tx('adm.csv.flex'),
     ...MNS.map(m => `H ${m}`)];
   const rows = window._rosterPeople.map((p,i) => [
     i+1, p.name||'', p.username||'', p.email||'', p.team||'BT',
-    p.mode||'', p.city||'', p.start||'', p.end||'', p.flex?'Sí':'No',
+    p.mode||'', p.city||'', p.start||'', p.end||'', p.flex?tx('adm.yes'):tx('adm.no'),
     ...(p.hrs||[8,8,8,8,8,8,8,8,8,8,8,8])
   ]);
   const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
@@ -659,7 +668,7 @@ window.downloadExcel = () => {
 // ── Copiar emails ──────────────────────────────────────────────────────────
 window.copyEmails = () => {
   if(!window._rosterPeople || !window._rosterPeople.length) {
-    alert('No hay datos en el roster todavía.'); return;
+    alert(tx('adm.alert.noData')); return;
   }
   const mode = document.getElementById('email-mode').value;
   const today = new Date().toISOString().split('T')[0];
@@ -673,7 +682,7 @@ window.copyEmails = () => {
   const emails = filtered.map(p => p.email).join('; ');
   navigator.clipboard.writeText(emails).then(() => {
     const el = document.getElementById('email-copied');
-    el.textContent = `✓ ${filtered.length} emails copiados`;
+    el.textContent = tx('adm.copy.count', { n: filtered.length });
     el.style.display = 'inline';
     setTimeout(() => el.style.display = 'none', 3000);
   });
@@ -871,7 +880,7 @@ window.guardarEdicion = async () => {
   const id = window._editId; if(!id) return;
   const nombre = document.getElementById('e-nombre').value.trim();
   const email  = document.getElementById('e-email').value.trim();
-  if(!nombre || !email) { alert('Nombre y email son obligatorios.'); return; }
+  if(!nombre || !email) { alert(tx('adm.alert.nameEmail')); return; }
   const p = window._editPerson;
   const year = parseInt(document.getElementById('e-hrs-year').value);
   const hrs = Array.from(document.querySelectorAll('.e-hrs')).map(i => parseInt(i.value)||8);
@@ -906,14 +915,14 @@ window.guardarEdicion = async () => {
     await loadRoster();
     const msg = document.createElement('div');
     msg.style.cssText = 'position:fixed;bottom:1.5rem;right:1.5rem;background:#166534;color:#fff;padding:.75rem 1.25rem;border-radius:10px;font-size:13px;z-index:9999';
-    msg.textContent = `✅ Cambios guardados. Meses de calendario modificados: ${mesesActualizados}.`;
+    msg.textContent = tx('adm.msg.saved', { n: mesesActualizados });
     document.body.appendChild(msg);
     setTimeout(() => msg.remove(), 4000);
-  } catch(e) { alert('Error al guardar: ' + e.message); }
+  } catch(e) { alert(tx('adm.alert.saveError', { msg: e.message })); }
 };
 
 window.eliminarPersona = async (id, nombre) => {
-  if(!confirm(`⚠️ ¿Eliminar a ${nombre} del roster?\n\nSe eliminarán también todos sus datos de calendario. Esta acción no se puede deshacer.`)) return;
+  if(!confirm(tx('adm.confirm.delete', { name: nombre }))) return;
   try {
     const { deleteDoc, getDocs, collection: col, query, where } =
       await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
@@ -936,10 +945,10 @@ window.eliminarPersona = async (id, nombre) => {
     await loadRoster();
     const msg = document.createElement('div');
     msg.style.cssText = 'position:fixed;bottom:1.5rem;right:1.5rem;background:#991B1B;color:#fff;padding:.75rem 1.25rem;border-radius:10px;font-size:13px;z-index:9999';
-    msg.textContent = `🗑️ ${nombre} eliminado del roster, calendarios y accesos`;
+    msg.textContent = tx('adm.msg.deleted', { name: nombre });
     document.body.appendChild(msg);
     setTimeout(() => msg.remove(), 3000);
-  } catch(e) { alert('Error al eliminar: ' + e.message); }
+  } catch(e) { alert(tx('adm.alert.deleteError', { msg: e.message })); }
 };
 
 // Cerrar modal al hacer clic fuera
@@ -951,14 +960,14 @@ document.getElementById('modal-overlay').addEventListener('click', e => {
 window.crearCuentaUsuario = async () => {
   const email = document.getElementById('acc-email').value;
   const pass  = document.getElementById('acc-pass').value;
-  if(!email) { alert('Selecciona un usuario.'); return; }
-  if(!pass || pass.length < 6) { alert('La contraseña debe tener al menos 6 caracteres.'); return; }
+  if(!email) { alert(tx('adm.alert.selectUser')); return; }
+  if(!pass || pass.length < 6) { alert(tx('adm.alert.minPass')); return; }
 
   try {
     // Obtener datos de la persona desde el roster
     const rosterPeople = window._rosterPeople || [];
     const person = rosterPeople.find(p => p.email === email);
-    if(!person) { alert('Persona no encontrada en el roster.'); return; }
+    if(!person) { alert(tx('adm.alert.notFound')); return; }
 
     // Usar Firebase Admin via REST API para crear/actualizar usuario
     // Como no tenemos backend, usamos el endpoint de signup de Firebase Auth
@@ -980,34 +989,31 @@ window.crearCuentaUsuario = async () => {
         console.log('🚀 Intentando enviar email a:', person.email);
         await enviarEmailBienvenida(person.email, person.username || person.id, pass, person.name);
         console.log('✅ Email enviado exitosamente');
-        successEl.textContent = `✅ Cuenta creada para ${person.email}. Email con credenciales enviado.`;
+        successEl.textContent = tx('adm.msg.accSent', { email: person.email });
       } catch(emailError) {
         console.error('❌ Error al enviar email:', emailError);
-        successEl.textContent =
-          `✅ Cuenta creada para ${email} (contraseña: ${pass}), pero no se pudo enviar el email: ${emailError.message}`;
+        successEl.textContent = tx('adm.msg.accNoMail', { email, pass, err: emailError.message });
       }
     } else if (errMsg.startsWith('EMAIL_EXISTS')) {
       // USUARIO EXISTENTE: no se puede fijar desde el navegador (requiere Admin SDK).
-      alert(`La cuenta ${email} ya existe y no se ha modificado.\n\n` +
-            'Para fijar su contraseña usa el script set-password en la carpeta bt-admin-tools.');
+      alert(tx('adm.alert.exists', { email }));
       return;
     } else if (errMsg.startsWith('OPERATION_NOT_ALLOWED') || errMsg.startsWith('ADMIN_ONLY_OPERATION')) {
       throw new Error(
-        'El método de acceso Email/Contraseña está deshabilitado en este proyecto Firebase. ' +
-        'Actívalo en Firebase → Authentication → Sign-in method → Email/Password.');
+        tx('adm.err.disabled'));
     } else {
       throw new Error(errMsg || `HTTP ${resp.status}`);
     }
 
     successEl.style.display = 'block';
     setTimeout(() => successEl.style.display = 'none', 8000);
-  } catch(e) { alert('Error: ' + e.message); }
+  } catch(e) { alert(tx('adm.alert.error', { msg: e.message })); }
 };
 
 // Guardar API Key de Brevo en localStorage
 window.guardarBrevoKey = () => {
   const key = document.getElementById('brevo-api-key').value.trim();
-  if(!key) { alert('Ingresa tu API Key de Brevo'); return; }
+  if(!key) { alert(tx('adm.alert.keyMissing')); return; }
   localStorage.setItem('brevoApiKey', key);
   document.getElementById('brevo-api-key').value = '';
   const msg = document.getElementById('brevo-success');
@@ -1018,7 +1024,7 @@ window.guardarBrevoKey = () => {
 // Verificar conexión a Brevo
 window.verificarBrevoKey = async () => {
   const key = localStorage.getItem('brevoApiKey');
-  if(!key) { alert('Primero configura tu API Key de Brevo'); return; }
+  if(!key) { alert(tx('adm.alert.keyFirst')); return; }
 
   try {
     const response = await fetch('https://api.brevo.com/v3/smtp/email', {
@@ -1033,14 +1039,14 @@ window.verificarBrevoKey = async () => {
     });
     const data = await response.json();
     if(response.ok || data.messageId) {
-      alert('✅ API Key válida. Brevo está listo para enviar emails.');
+      alert(tx('adm.verify.ok'));
     } else if(data.code === 'invalid_parameter' || data.message?.includes('api-key')) {
-      alert('❌ API Key inválida. Verifica que la copiaste correctamente desde Brevo.');
+      alert(tx('adm.verify.invalid'));
     } else {
-      alert('⚠️ API Key parece válida (errores normales de test). Puedes intentar crear un usuario.');
+      alert(tx('adm.verify.warn'));
     }
   } catch(e) {
-    alert('⚠️ Conexión realizada (posible problema de CORS normal). API Key probablemente es válida.');
+    alert(tx('adm.verify.cors'));
   }
 };
 
@@ -1050,7 +1056,7 @@ async function enviarEmailBienvenida(email, username, password, name) {
   const brevoApiKey = localStorage.getItem('brevoApiKey');
   console.log('🔑 API Key disponible:', !!brevoApiKey);
   if(!brevoApiKey) {
-    throw new Error('Configura tu API Key de Brevo en admin → Configuración → Brevo');
+    throw new Error(tx('adm.err.brevoConfig'));
   }
 
   const htmlContent = `
@@ -1303,25 +1309,22 @@ window.guardarFestivos = async () => {
 
   const { dates, errores } = parsearFestivos(texto, year);
   if(errores.length) {
-    mostrarFestMsg(`❌ Líneas no válidas o de otro año (no se ha guardado nada):\n${errores.join('\n')}`, 'error');
+    mostrarFestMsg(tx('adm.fest.errLines', { lines: errores.join('\n') }), 'error');
     return;
   }
 
   const ref = doc(db, 'holidays', festivoDocId(ciudad, year));
   try {
-    mostrarFestMsg('⏳ Aplicando festivos a los calendarios...', 'proceso');
+    mostrarFestMsg(tx('adm.fest.applying'), 'proceso');
     const previas = (await getDoc(ref)).data()?.applied || [];
     const nuevas = Object.keys(dates);
     const r = await aplicarFestivos(ciudad, year, nuevas, previas);
     await setDoc(ref, { city: ciudad, year, dates, applied: nuevas, updatedAt: new Date().toISOString() });
     mostrarFestMsg(
-      `✅ ${nuevas.length} festivos guardados para ${ciudad} ${year}.\n` +
-      `Calendarios modificados: ${r.escritos} (${r.personas} personas).\n` +
-      `Festivos retirados (vuelven a jornada normal): ${r.retirados}.\n` +
-      `Días con ausencia que se han conservado: ${r.conservadas}.`
+      tx('adm.fest.done', { n: nuevas.length, city: ciudad, year, w: r.escritos, p: r.personas, r: r.retirados, c: r.conservadas })
     );
   } catch(e) {
-    mostrarFestMsg(`❌ Error al aplicar festivos: ${e.message}`, 'error');
+    mostrarFestMsg(tx('adm.fest.err', { msg: e.message }), 'error');
   }
 };
 
@@ -1340,8 +1343,8 @@ async function loadAñosVisibles() {
     const copyFromSelect = document.getElementById('copy-from-year');
     const copyToSelect = document.getElementById('copy-to-year');
     const options = allYears.sort((a,b) => a-b).map(y => `<option value="${y}">${y}</option>`).join('');
-    copyFromSelect.innerHTML = '<option value="">-- Selecciona año --</option>' + options;
-    copyToSelect.innerHTML = '<option value="">-- Selecciona año --</option>' + options;
+    copyFromSelect.innerHTML = '<option value="" data-i18n="adm.opt.selectYear">' + tx('adm.opt.selectYear') + '</option>' + options;
+    copyToSelect.innerHTML = '<option value="" data-i18n="adm.opt.selectYear">' + tx('adm.opt.selectYear') + '</option>' + options;
 
     const grid = document.getElementById('años-grid');
     grid.innerHTML = '';
@@ -1380,7 +1383,7 @@ window.guardarAñosVisibles = async () => {
     .sort((a,b) => a-b);
 
   if(visibleYears.length === 0) {
-    alert('Debes seleccionar al menos un año.');
+    alert(tx('adm.alert.minYear'));
     return;
   }
 
@@ -1397,7 +1400,7 @@ window.guardarAñosVisibles = async () => {
     document.getElementById('años-success').style.display = 'block';
     setTimeout(() => document.getElementById('años-success').style.display = 'none', 3000);
   } catch(e) {
-    alert('Error al guardar: ' + e.message);
+    alert(tx('adm.alert.saveError', { msg: e.message }));
   }
 };
 
@@ -1413,7 +1416,7 @@ window.crearNuevoAño = async () => {
 
   // Validaciones
   if(!year || year < 2026 || year > 2099) {
-    errorMsg.textContent = '❌ Por favor ingresa un año válido (2026-2099)';
+    errorMsg.textContent = tx('adm.years.invalid');
     errorMsg.style.display = 'block';
     return;
   }
@@ -1427,7 +1430,7 @@ window.crearNuevoAño = async () => {
 
     // Validar que el año no exista
     if(availableYears.includes(year)) {
-      errorMsg.textContent = `❌ El año ${year} ya existe`;
+      errorMsg.textContent = tx('adm.years.exists', { y: year });
       errorMsg.style.display = 'block';
       return;
     }
@@ -1445,14 +1448,14 @@ window.crearNuevoAño = async () => {
     yearInput.value = '';
 
     // Mostrar éxito
-    successMsg.textContent = `✅ Año ${year} creado. Habilítalo en "Años visibles" para que usuarios normales lo vean.`;
+    successMsg.textContent = tx('adm.years.created', { y: year });
     successMsg.style.display = 'block';
     setTimeout(() => successMsg.style.display = 'none', 4000);
 
     // Recargar la lista de años
     loadAñosVisibles();
   } catch(e) {
-    errorMsg.textContent = `❌ Error: ${e.message}`;
+    errorMsg.textContent = tx('adm.alert.errShort', { msg: e.message });
     errorMsg.style.display = 'block';
   }
 };
@@ -1469,19 +1472,19 @@ window.copiarDatosAño = async () => {
 
   // Validaciones
   if(!fromYear || !toYear) {
-    errorMsg.textContent = '❌ Selecciona ambos años';
+    errorMsg.textContent = tx('adm.years.selectBoth');
     errorMsg.style.display = 'block';
     return;
   }
 
   if(fromYear === toYear) {
-    errorMsg.textContent = '❌ Los años deben ser diferentes';
+    errorMsg.textContent = tx('adm.years.sameYear');
     errorMsg.style.display = 'block';
     return;
   }
 
   try {
-    errorMsg.textContent = '⏳ Copiando datos...';
+    errorMsg.textContent = tx('adm.years.copying');
     errorMsg.style.display = 'block';
     errorMsg.style.background = '#FEF3C7';
     errorMsg.style.borderColor = '#FCD34D';
@@ -1500,7 +1503,7 @@ window.copiarDatosAño = async () => {
     const snapshot = await getDocs(q);
 
     if(snapshot.empty) {
-      errorMsg.textContent = `❌ No hay datos en el año ${fromYear}`;
+      errorMsg.textContent = tx('adm.years.noData', { y: fromYear });
       errorMsg.style.background = '#FFF5F5';
       errorMsg.style.borderColor = '#FECACA';
       errorMsg.style.color = '#991B1B';
@@ -1639,7 +1642,7 @@ window.copiarDatosAño = async () => {
     }
 
     errorMsg.style.display = 'none';
-    successMsg.textContent = `✅ ${count} registros copiados${newCount > 0 ? ` + ${newCount} nuevos` : ''} de ${fromYear} a ${toYear}${skipped > 0 ? ` (${skipped} saltados por baja anterior)` : ''}`;
+    successMsg.textContent = tx('adm.years.copyDone', { n: count, nw: newCount > 0 ? tx('adm.years.newPart', { n: newCount }) : '', from: fromYear, to: toYear, sk: skipped > 0 ? tx('adm.years.skipPart', { n: skipped }) : '' });
     successMsg.style.display = 'block';
     setTimeout(() => successMsg.style.display = 'none', 4000);
 
@@ -1647,7 +1650,7 @@ window.copiarDatosAño = async () => {
     document.getElementById('copy-from-year').value = '';
     document.getElementById('copy-to-year').value = '';
   } catch(e) {
-    errorMsg.textContent = `❌ Error: ${e.message}`;
+    errorMsg.textContent = tx('adm.alert.errShort', { msg: e.message });
     errorMsg.style.background = '#FFF5F5';
     errorMsg.style.borderColor = '#FECACA';
     errorMsg.style.color = '#991B1B';
@@ -1659,7 +1662,7 @@ window.copiarDatosAño = async () => {
 console.log('✅ Cargando funciones de confirmación');
 let confirmAction = null;
 
-window.showConfirmModal = (action, title, message, btnText = 'Confirmar') => {
+window.showConfirmModal = (action, title, message, btnText = tx('adm.btn.confirm')) => {
   console.log('showConfirmModal llamado:', action);
   confirmAction = action;
   document.getElementById('confirm-title').textContent = title;
@@ -1692,10 +1695,10 @@ window.confirmarCrearAño = () => {
   const year = document.getElementById('new-year-input').value;
   console.log('confirmarCrearAño:', year);
   if(!year) {
-    alert('Por favor ingresa un año');
+    alert(tx('adm.alert.selectYear'));
     return;
   }
-  window.showConfirmModal('create-year', `¿Crear el año ${year}?`, 'El nuevo año estará disponible inmediatamente en Capacity Planner y Dashboard.', '➕ Crear');
+  window.showConfirmModal('create-year', tx('adm.confirm.createTitle', { y: year }), tx('adm.confirm.createMsg'), tx('adm.confirm.createBtn'));
 };
 
 // Wrapper para copiar año con confirmación
@@ -1703,10 +1706,10 @@ window.confirmarCopiarAño = () => {
   const fromYear = document.getElementById('copy-from-year').value;
   const toYear = document.getElementById('copy-to-year').value;
   if(!fromYear || !toYear) {
-    alert('Selecciona ambos años');
+    alert(tx('adm.alert.selectBoth'));
     return;
   }
-  showConfirmModal('copy-year', `¿Copiar ${fromYear} a ${toYear}?`, `Se copiarán todos los datos del año ${fromYear} al ${toYear}. Los datos existentes serán sobrescritos.`, '📋 Copiar');
+  showConfirmModal('copy-year', tx('adm.confirm.copyTitle', { from: fromYear, to: toYear }), tx('adm.confirm.copyMsg', { from: fromYear, to: toYear }), tx('adm.confirm.copyBtn'));
 };
 
 // ── Modo de validación ────────────────────────────────────────────────
@@ -1723,12 +1726,12 @@ async function loadValidationMode() {
     toggle.checked = isValidating;
 
     if(isValidating) {
-      status.textContent = 'Validación ACTIVA';
-      subtitle.textContent = 'Los usuarios normales no pueden hacer cambios';
+      status.textContent = tx('adm.val.on');
+      subtitle.textContent = tx('adm.val.onSub');
       note.style.display = 'block';
     } else {
-      status.textContent = 'Validación desactivada';
-      subtitle.textContent = 'Los usuarios pueden editar normalmente';
+      status.textContent = tx('adm.val.off');
+      subtitle.textContent = tx('adm.val.offSub');
       note.style.display = 'none';
     }
   } catch(e) {
@@ -1749,24 +1752,30 @@ window.toggleValidationMode = async () => {
     const success = document.getElementById('validation-success');
 
     if(isValidating) {
-      status.textContent = 'Validación ACTIVA';
-      subtitle.textContent = 'Los usuarios normales no pueden hacer cambios';
+      status.textContent = tx('adm.val.on');
+      subtitle.textContent = tx('adm.val.onSub');
       note.style.display = 'block';
     } else {
-      status.textContent = 'Validación desactivada';
-      subtitle.textContent = 'Los usuarios pueden editar normalmente';
+      status.textContent = tx('adm.val.off');
+      subtitle.textContent = tx('adm.val.offSub');
       note.style.display = 'none';
     }
 
     success.style.display = 'block';
     setTimeout(() => success.style.display = 'none', 3000);
   } catch(e) {
-    alert('Error: ' + e.message);
+    alert(tx('adm.alert.error', { msg: e.message }));
   }
 };
 
 // Cargar roster y validación al iniciar
 document.addEventListener('DOMContentLoaded', () => {
+  loadRoster();
+  loadValidationMode();
+});
+
+// Cambio de idioma: re-renderiza lo que se genera desde JS
+document.addEventListener('langchange', () => {
   loadRoster();
   loadValidationMode();
 });
